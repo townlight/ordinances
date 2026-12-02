@@ -419,6 +419,8 @@ def _structuring_text_from_source(*, pdf_path: Path, chunks: list) -> str:
     if pdf_path.suffix.lower() == ".pdf" and pdf_path.exists():
         try:
             return _extract_pdf_column_text(pdf_path)
+        except SharedIngestionError:
+            raise
         except Exception:
             return _dedupe_overlapping_chunk_text(chunks)
     return _dedupe_overlapping_chunk_text(chunks)
@@ -427,39 +429,178 @@ def _structuring_text_from_source(*, pdf_path: Path, chunks: list) -> str:
 def _extract_pdf_column_text(pdf_path: Path) -> str:
     try:
         return _extract_pdf_block_text(pdf_path)
+    except SharedIngestionError:
+        raise
     except Exception:
         return _extract_pdf_word_column_text(pdf_path)
 
 
+_PDF_HEADER_MARGIN = 82.0
+_PDF_FOOTER_MARGIN = 65.0
+_PDF_COLUMN_CENTER_BAND = 80.0
+_PDF_MIN_COLUMN_FRACTION = 0.10
+_PDF_MIN_COLUMN_RUNS = 4
+_PDF_MAX_COLUMN_CROSSINGS = 8
+_PDF_GUTTER_JOIN_GAP = 12.0
+
+
 def _extract_pdf_block_text(pdf_path: Path) -> str:
-    import fitz
+    import pypdfium2 as pdfium
 
     page_texts: list[str] = []
-    with fitz.open(pdf_path) as pdf:
-        for page in pdf:
-            page_text = _extract_page_block_text(page)
+    try:
+        pdf = pdfium.PdfDocument(str(pdf_path))
+    except Exception as exc:
+        raise SharedIngestionError(
+            f"Could not read the PDF '{pdf_path}'. The file may be truncated or corrupt.",
+            "Re-download or re-export the PDF, then rerun ingestion.",
+            status_code=422,
+        ) from exc
+    try:
+        for index in range(len(pdf)):
+            page_text = _extract_page_block_text(pdf[index])
             if _is_longmont_toc_or_intro_page(page_text):
                 continue
             page_texts.append(page_text)
+    finally:
+        pdf.close()
     return "\n\n".join(page_texts)
 
 
 def _extract_page_block_text(page) -> str:
-    blocks = [
-        block
-        for block in page.get_text("blocks")
-        if len(block) >= 7 and block[6] == 0 and 45 < float(block[1]) < page.rect.height - 45
-    ]
-    ordered = sorted(
-        blocks,
-        key=lambda block: (
-            0 if ((float(block[0]) + float(block[2])) / 2) < (page.rect.width / 2) else 1,
-            float(block[1]),
-            float(block[0]),
-        ),
+    width, height = page.get_size()
+    textpage = page.get_textpage()
+    runs = _page_text_runs(textpage, height)
+    split = _detect_column_split(runs, width)
+    if split is None:
+        columns = (runs,)
+    else:
+        columns = _split_runs_into_columns(runs, split, width)
+    page_text = "\n\n".join(
+        _column_runs_to_text(column, textpage) for column in columns if column
     )
-    page_text = "\n\n".join(str(block[4]).strip() for block in ordered if str(block[4]).strip())
     return _strip_page_toc_preamble(page_text)
+
+
+def _split_runs_into_columns(
+    runs: list[tuple[float, float, float, float]],
+    split: float,
+    page_width: float,
+) -> tuple[list[tuple[float, float, float, float]], list[tuple[float, float, float, float]]]:
+    visual_lines = _visual_lines(runs)
+    left_runs: list[tuple[float, float, float, float]] = []
+    right_runs: list[tuple[float, float, float, float]] = []
+    for _top, parts in visual_lines:
+        ordered = sorted(parts, key=lambda item: item[0])
+        left_side = [run for run in ordered if run[0] < split + 0.5]
+        right_side = [run for run in ordered if run[0] >= split + 0.5]
+        spans_split = any(run[0] < split - 0.5 and run[1] > split + 0.5 for run in ordered)
+        gutters = [
+            run[0] - ordered[index - 1][1]
+            for index, run in enumerate(ordered)
+            if index and run[0] >= split and ordered[index - 1][0] < split
+        ]
+        full_width = spans_split or (bool(gutters) and min(gutters) <= _PDF_GUTTER_JOIN_GAP)
+        if full_width and left_side and right_side:
+            merged = (
+                min(run[0] for run in ordered),
+                max(run[1] for run in ordered),
+                min(run[2] for run in ordered),
+                max(run[3] for run in ordered),
+            )
+            center = (merged[0] + merged[1]) / 2
+            target = left_runs if center < page_width / 2 else right_runs
+            target.append(merged)
+        elif full_width and spans_split:
+            target = left_runs if ordered[0][0] < split else right_runs
+            target.extend(ordered)
+        else:
+            for run in ordered:
+                (left_runs if run[0] < split else right_runs).append(run)
+    return left_runs, right_runs
+
+
+def _visual_lines(
+    runs: list[tuple[float, float, float, float]],
+) -> list[tuple[float, list[tuple[float, float, float, float]]]]:
+    lines: list[tuple[float, list[tuple[float, float, float, float]]]] = []
+    for run in sorted(runs, key=lambda item: (-item[3], item[0])):
+        if lines and abs(lines[-1][0] - run[3]) <= 4:
+            lines[-1][1].append(run)
+        else:
+            lines.append((run[3], [run]))
+    return lines
+
+
+def _page_text_runs(textpage, page_height: float) -> list[tuple[float, float, float, float]]:
+    runs: list[tuple[float, float, float, float]] = []
+    for index in range(textpage.count_rects()):
+        left, bottom, right, top = textpage.get_rect(index)
+        if right - left <= 2:
+            continue
+        if page_height - top < _PDF_HEADER_MARGIN or bottom < _PDF_FOOTER_MARGIN:
+            continue
+        runs.append((left, right, bottom, top))
+    return runs
+
+
+def _column_runs_to_text(
+    runs: list[tuple[float, float, float, float]], textpage
+) -> str:
+    lines = _visual_lines(runs)
+    texts: list[str] = []
+    for _top, parts in lines:
+        text = textpage.get_text_bounded(
+            left=min(run[0] for run in parts),
+            bottom=min(run[2] for run in parts),
+            right=max(run[1] for run in parts),
+            top=max(run[3] for run in parts),
+        )
+        cleaned = _clean_pdf_text(text)
+        if cleaned:
+            texts.append(cleaned)
+    return "\n".join(texts)
+
+
+def _clean_pdf_text(text: str) -> str:
+    text = text.replace("￾", "")
+    text = re.sub(r"\x02(?=\r?\n|$)", "-", text)
+    text = text.replace("\x02", "")
+    return " ".join(text.replace("\r", " ").replace("\n", " ").split())
+
+
+def _detect_column_split(
+    runs: list[tuple[float, float, float, float]], page_width: float
+) -> float | None:
+    if not runs:
+        return None
+    start = int(page_width / 2 - _PDF_COLUMN_CENTER_BAND)
+    stop = int(page_width / 2 + _PDF_COLUMN_CENTER_BAND)
+    candidate_xs = [float(x) for x in range(start, stop + 1)]
+    narrow_width = page_width * 0.5
+    crossings = {
+        x: sum(
+            1
+            for run in runs
+            if run[0] < x - 0.5 and run[1] > x + 0.5 and run[1] - run[0] < narrow_width
+        )
+        for x in candidate_xs
+    }
+    fewest = min(crossings.values())
+    best_xs = [x for x in candidate_xs if crossings[x] == fewest]
+    split = sum(best_xs) / len(best_xs)
+    total = len(runs)
+    left_count = sum(1 for run in runs if run[0] < split - 0.5)
+    right_count = sum(1 for run in runs if run[0] >= split + 0.5)
+    if (
+        fewest <= _PDF_MAX_COLUMN_CROSSINGS
+        and left_count >= _PDF_MIN_COLUMN_RUNS
+        and right_count >= _PDF_MIN_COLUMN_RUNS
+        and left_count / total >= _PDF_MIN_COLUMN_FRACTION
+        and right_count / total >= _PDF_MIN_COLUMN_FRACTION
+    ):
+        return split
+    return None
 
 
 def _strip_page_toc_preamble(page_text: str) -> str:

@@ -8,6 +8,7 @@ import pytest
 from townlight_code.shared_ingestion import (
     SharedIngestionError,
     _dedupe_overlapping_chunk_text,
+    _extract_pdf_block_text,
     _extract_sections,
     _normalize_text,
     _validate_pdf_path,
@@ -162,3 +163,113 @@ def test_normalize_text_strips_running_headers_and_repairs_source_artifacts() ->
     assert "[The next page" not in text
     assert "transmis-" not in text
     assert "transmissions" in text
+
+
+def _draw_lines(canvas, x: float, lines: list[str], y_start: float = 690, leading: float = 13) -> None:
+    y = y_start
+    for line in lines:
+        canvas.drawString(x, y, line)
+        y -= leading
+
+
+def _build_column_pdf(path) -> None:
+    from reportlab.lib.pagesizes import letter
+    from reportlab.pdfgen import canvas
+
+    pdf = canvas.Canvas(str(path), pagesize=letter)
+    left_sections = [
+        (
+            60,
+            [
+                "Sec. 2.04.010. Wards designated.",
+                "The city is divided into three wards.",
+                "Each ward elects one council member.",
+                "(Code 2009, 2.04.010)",
+            ],
+        ),
+        (
+            60,
+            [
+                "Sec. 2.04.030. Annexation.",
+                "Annexation follows the state statute.",
+                "The council approves each petition.",
+                "(Code 2009, 2.04.030)",
+            ],
+        ),
+    ]
+    right_sections = [
+        (
+            292,
+            [
+                "Sec. 2.04.020. Ward boundaries.",
+                "Ward lines follow election precincts.",
+                "The council reviews them each decade.",
+                "(Code 2009, 2.04.020)",
+            ],
+        ),
+        (
+            292,
+            [
+                "Sec. 2.04.040. Election map.",
+                "The election map is part of this chapter.",
+                "The clerk keeps the current map.",
+                "(Code 2009, 2.04.040)",
+            ],
+        ),
+    ]
+    for page_index in range(2):
+        _draw_lines(pdf, *left_sections[page_index])
+        _draw_lines(pdf, *right_sections[page_index])
+        pdf.showPage()
+    _draw_lines(
+        pdf,
+        60,
+        [
+            "Sec. 2.04.050. Single column rule.",
+            "This paragraph is written across the full width of the page so that it",
+            "crosses the centre of the sheet and must not be cut into two columns.",
+            "A single column page keeps its reading order from top to bottom.",
+            "(Code 2009, 2.04.050)",
+        ],
+    )
+    pdf.showPage()
+    pdf.save()
+
+
+def test_pdf_reader_keeps_sections_from_off_centre_two_column_and_single_column_pages(
+    tmp_path,
+) -> None:
+    pdf_path = tmp_path / "ordinance.pdf"
+    _build_column_pdf(pdf_path)
+
+    full_text = _extract_pdf_block_text(pdf_path)
+    sections = _extract_sections(full_text)
+    by_number = {section["number"]: section for section in sections}
+
+    assert sections, "the PDF reader returned no sections at all"
+    assert len(sections) > 0
+    assert [section["number"] for section in sections] == [
+        "2.04.010",
+        "2.04.020",
+        "2.04.030",
+        "2.04.040",
+        "2.04.050",
+    ]
+    assert "three wards" in by_number["2.04.010"]["body"]
+    assert "election precincts" in by_number["2.04.020"]["body"]
+    assert "state statute" in by_number["2.04.030"]["body"]
+    assert "current map" in by_number["2.04.040"]["body"]
+    assert "reading order from top to bottom" in by_number["2.04.050"]["body"]
+
+
+def test_pdf_reader_reports_a_truncated_pdf_clearly(tmp_path) -> None:
+    pdf_path = tmp_path / "cut-off.pdf"
+    _build_column_pdf(pdf_path)
+    data = pdf_path.read_bytes()
+    pdf_path.write_bytes(data[: len(data) // 2])
+
+    with pytest.raises(SharedIngestionError) as exc:
+        _extract_pdf_block_text(pdf_path)
+
+    assert "truncated or corrupt" in exc.value.message
+    assert exc.value.status_code == 422
