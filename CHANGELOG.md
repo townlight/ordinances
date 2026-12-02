@@ -5,6 +5,9 @@
 
 ## [Unreleased]
 
+- License note: versions already released keep the license they shipped with
+  (AGPL-3.0-only); new versions are Apache-2.0 for code and CC BY 4.0 for
+  documents.
 - Aligns the default local Ollama answer model with the city-core installer
   pull set by using `gemma4:e4b` when `CIVICCODE_OLLAMA_MODEL` is unset.
 - Hardened the existing CivicClerk ordinance-event intake route with an
