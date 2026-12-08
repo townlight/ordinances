@@ -10,7 +10,7 @@ Preserve actual product requirements, required CI/release checks, security/data
 safeguards and installed acceptance. Reuse unaffected evidence with its limits.
 
 Current distribution: `townlight-code` 1.0.9; principal import:
-`townlight_code`. Shared dependency: `townlight-core==1.3.0.dev2`. Use the exact
+`townlight_code`. Shared dependency: `townlight-core==1.3.0.dev3`. Use the exact
 coordinated source pins and local candidate wheels in the README; never fabricate
 renamed historical release URLs. Source tests do not establish installed acceptance
 or publication. The original [agent contract](docs/history/pre-naming-2026-11/AGENTS.md)
@@ -36,7 +36,7 @@ ordinance access for Townlight.
 
 The prepared candidate includes accessibility and export hardening. It has an
 installable Python package, a FastAPI app shell, `/` and `/health`, an exact
-local `townlight-core==1.3.0.dev2` candidate dependency, canonical SQLAlchemy metadata, and Alembic
+local `townlight-core==1.3.0.dev3` candidate dependency, canonical SQLAlchemy metadata, and Alembic
 migrations for the `townlight_code` schema. It also has staff/public source registry
 APIs, title/chapter/section/version lifecycle APIs, public-safe search, stable
 section permalinks, deterministic citation/refusal objects, and a deterministic
