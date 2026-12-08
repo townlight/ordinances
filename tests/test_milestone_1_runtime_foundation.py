@@ -43,7 +43,7 @@ def test_pyproject_consumes_published_townlight_core_shared_ingestion_release() 
     data = load_pyproject()
     dependencies = data["project"]["dependencies"]
 
-    assert "townlight-core==1.3.0.dev2" in dependencies
+    assert "townlight-core==1.3.0.dev3" in dependencies
     assert not any("townlight_core>=" in dep or "townlight_core~=" in dep for dep in dependencies)
 
 
@@ -135,7 +135,7 @@ async def test_health_endpoint_is_actionable_for_it_staff() -> None:
         "status": "ok",
         "service": "townlight_code",
         "version": "1.0.9",
-        "townlight_core": "1.3.0.dev2",
+        "townlight_core": "1.3.0.dev3",
     }
 
 
@@ -145,7 +145,7 @@ def test_ci_runs_pytest_docs_and_placeholder_gates() -> None:
 
     pin = json.loads((ROOT / 'config/core-source.json').read_text(encoding='utf-8'))
     assert pin['distribution'] == 'townlight-core'
-    assert pin['version'] == '1.3.0.dev2'
+    assert pin['version'] == '1.3.0.dev3'
     assert len(pin['commit']) == 40 and all(character in '0123456789abcdef' for character in pin['commit'])
     assert "python scripts/install-core-candidate.py" in text
     assert "python scripts/install-core-candidate.py --verify-installed" in text

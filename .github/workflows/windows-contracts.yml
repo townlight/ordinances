@@ -23,7 +23,7 @@ jobs:
           cache: pip
           cache-dependency-path: '**/pyproject.toml'
       - name: Install pinned shared Core
-        run: python -m pip install git+https://github.com/townlight/core.git@3021821bf9a92c790a399ad12aed821d65b09105
+        run: python -m pip install git+https://github.com/townlight/core.git@1df4f23a6b5a548049374fe2a11f7573cb9c663a
       - name: Install component and test tools
         run: python -m pip install -e ".[dev]" pytest
       - name: Prepare isolated native PostgreSQL migration database
