@@ -1,18 +1,18 @@
 from __future__ import annotations
 
-from townlight_code import semantic_search
 from types import SimpleNamespace
 
 import pytest
 
+from townlight_code import semantic_search
 from townlight_code.shared_ingestion import (
     SharedIngestionError,
+    _async_db_url,
     _dedupe_overlapping_chunk_text,
     _extract_pdf_block_text,
     _extract_sections,
     _normalize_text,
     _validate_pdf_path,
-    _async_db_url,
 )
 
 

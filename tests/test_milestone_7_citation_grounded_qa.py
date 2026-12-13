@@ -2,18 +2,17 @@ from __future__ import annotations
 
 import importlib
 import json
-from pathlib import Path
-from threading import Thread
-from http.server import BaseHTTPRequestHandler, HTTPServer
 import urllib.error
 import urllib.request
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+from threading import Thread
 
 import pytest
 from conftest import build_suite_staff_headers
 from httpx import ASGITransport, AsyncClient
 
 from townlight_code.ai_answer import load_local_llm_config
-
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -145,7 +144,7 @@ async def test_question_answer_uses_local_ollama_when_configured(
     await seed_qa_fixture(client)
 
     class Handler(BaseHTTPRequestHandler):
-        def do_POST(self) -> None:  # noqa: N802
+        def do_POST(self) -> None:
             length = int(self.headers["Content-Length"])
             body = json.loads(self.rfile.read(length).decode("utf-8"))
             assert body["model"] == "townlight_code-test-model"
@@ -164,7 +163,7 @@ async def test_question_answer_uses_local_ollama_when_configured(
                 ).encode("utf-8")
             )
 
-        def log_message(self, format: str, *args: object) -> None:  # noqa: A002
+        def log_message(self, format: str, *args: object) -> None:
             return
 
     server = HTTPServer(("127.0.0.1", 0), Handler)

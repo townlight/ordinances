@@ -16,9 +16,8 @@ from conftest import build_suite_staff_headers
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import create_engine, text
 
-from townlight_code.semantic_search import embed_texts, embedding_config_from_env
 from townlight_code.section_lifecycle import SectionLifecycleRepository
-
+from townlight_code.semantic_search import embed_texts, embedding_config_from_env
 
 ROOT = Path(__file__).resolve().parents[1]
 

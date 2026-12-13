@@ -10,7 +10,6 @@ from dataclasses import dataclass
 
 from townlight_core.ingest.embedder import embed_batch
 
-
 VECTOR_DIMENSIONS = 768
 DEFAULT_EMBEDDING_MODEL = "nomic-embed-text"
 DEFAULT_OLLAMA_URL = "http://localhost:11434"

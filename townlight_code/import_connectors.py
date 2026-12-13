@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from hashlib import sha256
-import json
 from typing import Any
 from uuid import uuid4
 
@@ -13,6 +13,11 @@ import sqlalchemy as sa
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.dialects.postgresql import JSONB
 
+from townlight_code.operational_state import (
+    OperationalStateRepository,
+    OperationalStateStore,
+    operational_record_to_dict,
+)
 from townlight_code.section_lifecycle import (
     SectionLifecycleError,
     SectionLifecycleStore,
@@ -21,18 +26,12 @@ from townlight_code.section_lifecycle import (
     title_to_dict,
     version_to_dict,
 )
-from townlight_code.operational_state import (
-    OperationalStateRepository,
-    OperationalStateStore,
-    operational_record_to_dict,
-)
 from townlight_code.source_registry import (
     SourceRegistryError,
     SourceRegistryStore,
     compute_reference_checksum,
     source_to_staff_dict,
 )
-
 
 CONNECTOR_TYPES = {"csv_bundle", "official_html_extract"}
 
@@ -183,27 +182,27 @@ class ImportConnectorStore:
 
         for chapter in payload.get("chapters", []):
             title_id = chapter["title_id"]
-            if title_id not in title_ids and not _exists(lambda: self._section_store.get_title(title_id)):
+            if title_id not in title_ids and not _exists(lambda: self._section_store.get_title(title_id)):  # noqa: B023
                 raise TownlightCodeImportError(
                     f"Chapter '{chapter['chapter_id']}' references missing title '{title_id}'.",
                     "Include the title in the same bundle or import it before this chapter.",
                 )
         for section in payload.get("sections", []):
             chapter_id = section["chapter_id"]
-            if chapter_id not in chapter_ids and not _exists(lambda: self._section_store.get_chapter(chapter_id)):
+            if chapter_id not in chapter_ids and not _exists(lambda: self._section_store.get_chapter(chapter_id)):  # noqa: B023
                 raise TownlightCodeImportError(
                     f"Section '{section['section_id']}' references missing chapter '{chapter_id}'.",
                     "Include the chapter in the same bundle or import it before this section.",
                 )
         for version in payload.get("versions", []):
             section_id = version["section_id"]
-            if section_id not in section_ids and not _exists(lambda: self._section_store.get_section(section_id)):
+            if section_id not in section_ids and not _exists(lambda: self._section_store.get_section(section_id)):  # noqa: B023
                 raise TownlightCodeImportError(
                     f"Version '{version['version_id']}' references missing section '{section_id}'.",
                     "Include the section in the same bundle or import it before this version.",
                 )
             if version["source_id"] not in source_ids and not _exists(
-                lambda: self._source_store.get(version["source_id"])
+                lambda: self._source_store.get(version["source_id"])  # noqa: B023
             ):
                 raise TownlightCodeImportError(
                     f"Version '{version['version_id']}' references missing source '{version['source_id']}'.",
@@ -400,7 +399,7 @@ def imported_tree_snapshot(
     source = source_store.get(source_id)
     versions = [
         version
-        for version in section_store._versions.values()  # noqa: SLF001
+        for version in section_store._versions.values()
         if version.source_id == source_id
     ]
     section_ids = {version.section_id for version in versions}

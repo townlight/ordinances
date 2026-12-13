@@ -12,7 +12,6 @@ from hashlib import sha256
 from importlib.resources import files
 from typing import Any
 
-
 PORTLAND_TITLE_13_RETRIEVED_AT = "2026-05-21T18:30:00Z"
 PORTLAND_CHAPTER_13_10_SOURCE_URL = "https://www.portland.gov/code/13/10"
 PORTLAND_CHAPTER_13_40_SOURCE_URL = "https://www.portland.gov/code/13/40"

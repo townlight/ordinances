@@ -8,7 +8,6 @@ from sqlalchemy.dialects import postgresql
 
 from townlight_code.migrations.guards import idempotent_create_table
 
-
 revision = "townlight_code_0001"
 down_revision = None
 branch_labels = None

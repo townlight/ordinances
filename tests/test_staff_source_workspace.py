@@ -3,10 +3,8 @@ from __future__ import annotations
 import importlib
 
 import pytest
-from httpx import ASGITransport, AsyncClient
-
-
 from conftest import build_suite_staff_headers
+from httpx import ASGITransport, AsyncClient
 
 STAFF_HEADERS = build_suite_staff_headers()
 

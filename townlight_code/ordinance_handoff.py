@@ -17,7 +17,6 @@ from townlight_code.operational_state import (
     operational_record_to_dict,
 )
 
-
 HANDOFF_STATUSES = {"adopted", "pending", "failed"}
 CONFLICT_TERMS = ("amend", "amending", "repeal", "repealing", "supersede", "replace")
 

@@ -5,7 +5,6 @@ from __future__ import annotations
 import sqlalchemy as sa
 from alembic import op
 
-
 revision = "townlight_code_0010"
 down_revision = "townlight_code_0009"
 branch_labels = None

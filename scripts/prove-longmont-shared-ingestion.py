@@ -3,16 +3,16 @@ from __future__ import annotations
 import argparse
 import json
 import os
-from pathlib import Path
 import sys
+from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from townlight_code.import_connectors import ImportConnectorRepository, job_to_dict  # noqa: E402
 from townlight_code.citation_contract import build_citation_payload  # noqa: E402
+from townlight_code.import_connectors import ImportConnectorRepository, job_to_dict  # noqa: E402
 from townlight_code.qa_harness import QuestionRequestContext, build_grounded_answer  # noqa: E402
 from townlight_code.section_lifecycle import SectionLifecycleRepository  # noqa: E402
 from townlight_code.shared_ingestion import build_longmont_import_from_shared_ingestion_sync  # noqa: E402

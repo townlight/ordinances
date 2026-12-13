@@ -12,7 +12,6 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_REHEARSAL_ROOT = ROOT / ".docker-backup-restore-rehearsal"
 
@@ -232,8 +231,7 @@ def _restore_database(config: RehearsalConfig) -> None:
             cwd=config.project_directory,
             check=False,
             stdin=handle,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            capture_output=True,
         )
     if result.returncode != 0:
         raise RehearsalError(_format_failure(command, result.stderr.decode(errors="replace")))

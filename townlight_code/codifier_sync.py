@@ -10,7 +10,6 @@ from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 import sqlalchemy as sa
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.dialects.postgresql import JSONB
-
 from townlight_core import (
     SyncCircuitState,
     SyncRunResult,
@@ -29,7 +28,6 @@ from townlight_code.operational_state import (
     operational_record_to_dict,
 )
 from townlight_code.source_registry import CodeSource, SourceRegistryStore
-
 
 CODIFIER_DELTA_QUERY_PARAMS = {
     "municode": "updatedSince",

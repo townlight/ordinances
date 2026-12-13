@@ -1,19 +1,20 @@
 from __future__ import annotations
 
 import pytest
+from conftest import build_suite_staff_headers
 from httpx import ASGITransport, AsyncClient
 
 from townlight_code.import_connectors import ImportConnectorRepository
 from townlight_code.main import app
-from townlight_code.mock_city_environment import mock_city_codifier_contracts, mock_city_import_payload
+from townlight_code.mock_city_environment import (
+    mock_city_codifier_contracts,
+    mock_city_import_payload,
+)
 from townlight_code.ordinance_handoff import OrdinanceHandoffRepository
 from townlight_code.plain_language import PlainLanguageSummaryRepository
 from townlight_code.public_discovery import PopularQuestionRepository
-from townlight_code.staff_workbench import StaffWorkbenchRepository
 from townlight_code.source_registry import SourceRegistryRepository
-
-
-from conftest import build_suite_staff_headers
+from townlight_code.staff_workbench import StaffWorkbenchRepository
 
 STAFF_HEADERS = build_suite_staff_headers()
 
