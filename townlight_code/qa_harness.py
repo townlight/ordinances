@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
+import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
-import re
-from typing import Any, Callable
+from typing import Any
 
 from townlight_code.ai_answer import TownlightCodeAIError, generate_local_llm_answer
 from townlight_code.citation_contract import refusal
-
 
 SECTION_NUMBER_RE = re.compile(r"\b\d+(?:\.\d+){1,4}\b")
 LEGAL_DETERMINATION_PATTERNS = (

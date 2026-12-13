@@ -2,7 +2,6 @@ from pathlib import Path
 
 import yaml
 
-
 RELEASE_WORKFLOW = Path(".github/workflows/release.yml")
 
 

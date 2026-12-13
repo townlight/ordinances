@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from typing import Any
 
-
 OPERATIONAL_READINESS_LANES = ("handoff", "import", "sync")
 OPERATIONAL_READINESS_RECORD_TYPES = ("retry_queue", "replay_record", "delta_cursor")
 

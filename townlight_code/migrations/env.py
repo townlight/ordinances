@@ -1,15 +1,14 @@
 from __future__ import annotations
 
-from logging.config import fileConfig
 import os
 import subprocess
 import sys
+from logging.config import fileConfig
 
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 from townlight_code.models import Base
-
 
 config = context.config
 

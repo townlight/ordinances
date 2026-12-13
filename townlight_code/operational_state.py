@@ -11,7 +11,6 @@ import sqlalchemy as sa
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.dialects.postgresql import JSONB
 
-
 OPERATIONAL_LANES = {"handoff", "import", "sync"}
 OPERATIONAL_RECORD_TYPES = {"retry_queue", "replay_record", "delta_cursor"}
 

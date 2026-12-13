@@ -10,7 +10,6 @@ from uuid import uuid4
 import sqlalchemy as sa
 from sqlalchemy import Engine, create_engine
 
-
 SUMMARY_STATUSES = {"draft", "approved", "retired"}
 
 

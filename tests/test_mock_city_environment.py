@@ -14,7 +14,6 @@ from townlight_code.mock_city_environment import (
     run_mock_city_code_contract_suite,
 )
 
-
 ROOT = Path(__file__).resolve().parents[1]
 
 

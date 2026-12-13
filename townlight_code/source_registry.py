@@ -11,7 +11,6 @@ from uuid import uuid4
 import sqlalchemy as sa
 from sqlalchemy import Engine, create_engine
 
-
 SOURCE_TYPES = {
     "municode",
     "american_legal",
@@ -500,7 +499,7 @@ def _coerce_datetime(value: Any) -> datetime | None:
     if value is None or isinstance(value, datetime):
         return value
     if isinstance(value, str):
-        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return datetime.fromisoformat(value)
     raise SourceRegistryError(
         "retrieved_at must be an ISO 8601 timestamp.",
         "Use a timestamp such as 2026-04-27T12:00:00Z or omit retrieved_at until retrieval completes.",

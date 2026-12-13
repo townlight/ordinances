@@ -3,15 +3,13 @@ from __future__ import annotations
 import importlib
 
 import pytest
+from conftest import build_suite_staff_headers
 from httpx import ASGITransport, AsyncClient
 
 from townlight_code.mock_city_environment import (
     mock_city_codifier_contracts,
     mock_city_import_payload,
 )
-
-
-from conftest import build_suite_staff_headers
 
 STAFF_HEADERS = build_suite_staff_headers()
 

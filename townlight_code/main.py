@@ -8,16 +8,17 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
+from fastapi import FastAPI, Header, HTTPException, Request
+from pydantic import BaseModel, ConfigDict, Field
+from starlette.responses import FileResponse, HTMLResponse, Response
+from starlette.staticfiles import StaticFiles
+from townlight_core import __version__ as TOWNLIGHT_CORE_VERSION
 from townlight_core.auth import (
     TrustedHeaderAuthConfig,
     authorize_trusted_header_roles,
     enforce_trusted_proxy_source,
     load_trusted_header_auth_config,
 )
-from fastapi import FastAPI, Header, HTTPException, Request
-from pydantic import BaseModel, ConfigDict, Field
-from starlette.responses import FileResponse, HTMLResponse, Response
-from starlette.staticfiles import StaticFiles
 
 from townlight_code import __version__
 from townlight_code.citation_contract import build_citation_payload, refusal
@@ -29,9 +30,9 @@ from townlight_code.codifier_sync import (
 )
 from townlight_code.import_connectors import (
     CONNECTOR_TYPES,
-    TownlightCodeImportError,
     ImportConnectorRepository,
     ImportConnectorStore,
+    TownlightCodeImportError,
     imported_tree_snapshot,
     job_to_dict,
     provenance_report,
@@ -52,6 +53,17 @@ from townlight_code.plain_language import (
     summary_to_public_dict,
     summary_to_staff_dict,
 )
+from townlight_code.public_discovery import (
+    PopularQuestionRepository,
+    PopularQuestionStore,
+    PublicDiscoveryError,
+    popular_question_to_public_dict,
+    related_material_to_public_dict,
+)
+from townlight_code.public_exports import (
+    build_records_ready_export,
+    render_records_ready_export_page,
+)
 from townlight_code.public_lookup import (
     is_legal_advice_query,
     render_answer_page,
@@ -61,23 +73,12 @@ from townlight_code.public_lookup import (
     render_search_page,
     render_section_page,
 )
-from townlight_code.real_municipal_fixtures import portland_backyard_livestock_payload
-from townlight_code.public_exports import (
-    build_records_ready_export,
-    render_records_ready_export_page,
-)
-from townlight_code.public_discovery import (
-    PopularQuestionRepository,
-    PopularQuestionStore,
-    PublicDiscoveryError,
-    popular_question_to_public_dict,
-    related_material_to_public_dict,
-)
 from townlight_code.qa_harness import (
     QuestionRequestContext,
     build_grounded_answer,
     looks_like_legal_determination,
 )
+from townlight_code.real_municipal_fixtures import portland_backyard_livestock_payload
 from townlight_code.section_lifecycle import (
     SectionLifecycleError,
     SectionLifecycleRepository,
@@ -91,21 +92,33 @@ from townlight_code.shared_ingestion import (
     SharedIngestionError,
     build_longmont_import_from_shared_ingestion,
 )
-from townlight_code.staff_sources import (
-    render_staff_source_required_page,
-    render_staff_source_workspace,
+from townlight_code.source_registry import (
+    SOURCE_CATEGORIES,
+    SOURCE_STATES,
+    SOURCE_TRANSITIONS,
+    SOURCE_TYPES,
+    SourceRegistryError,
+    SourceRegistryRepository,
+    SourceRegistryStore,
+    compute_reference_checksum,
+    source_to_public_dict,
+    source_to_staff_dict,
+)
+from townlight_code.staff_code import (
+    render_staff_code_required_page,
+    render_staff_code_workspace,
 )
 from townlight_code.staff_imports import (
     render_staff_import_ledger,
     render_staff_import_required_page,
 )
+from townlight_code.staff_sources import (
+    render_staff_source_required_page,
+    render_staff_source_workspace,
+)
 from townlight_code.staff_sync import (
     render_staff_sync_required_page,
     render_staff_sync_workspace,
-)
-from townlight_code.staff_code import (
-    render_staff_code_required_page,
-    render_staff_code_workspace,
 )
 from townlight_code.staff_workbench import (
     StaffWorkbenchError,
@@ -114,23 +127,10 @@ from townlight_code.staff_workbench import (
     audit_event_to_dict,
     note_to_staff_dict,
 )
-from townlight_code.source_registry import (
-    SOURCE_CATEGORIES,
-    SOURCE_STATES,
-    SOURCE_TRANSITIONS,
-    SOURCE_TYPES,
-    SourceRegistryRepository,
-    SourceRegistryError,
-    SourceRegistryStore,
-    compute_reference_checksum,
-    source_to_public_dict,
-    source_to_staff_dict,
-)
 from townlight_code.suite_session_auth import (
     suite_session_required_error,
     validate_staff_bearer_token,
 )
-from townlight_core import __version__ as TOWNLIGHT_CORE_VERSION
 
 app = FastAPI(
     title="TownlightCode",

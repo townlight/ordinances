@@ -2,13 +2,12 @@ from __future__ import annotations
 
 import importlib
 import json
-from pathlib import Path
 import socket
+from pathlib import Path
 
 import pytest
 from conftest import build_suite_staff_headers
 from httpx import ASGITransport, AsyncClient
-
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE_DIR = ROOT / "tests" / "fixtures" / "milestone_12"
@@ -175,7 +174,7 @@ async def test_local_import_does_not_require_outbound_network(
     client: AsyncClient,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    def fail_network(*args, **kwargs):  # noqa: ANN002, ANN003
+    def fail_network(*args, **kwargs):
         raise AssertionError("local fixture import attempted outbound network")
 
     monkeypatch.setattr(socket, "create_connection", fail_network)

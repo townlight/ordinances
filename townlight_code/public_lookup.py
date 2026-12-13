@@ -8,7 +8,6 @@ from urllib.parse import quote, urlencode
 
 from townlight_code.qa_harness import looks_like_legal_determination
 
-
 LEGAL_ADVICE_MARKERS = (
     "should i sue",
     "do i need a lawyer",
