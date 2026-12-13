@@ -1,20 +1,19 @@
 from __future__ import annotations
 
 import ast
-import os
 import importlib
-from pathlib import Path
+import os
 import re
 import shutil
 import subprocess
 import time
 import uuid
+from pathlib import Path
 
 import pytest
 from alembic import command
 from alembic.config import Config
 from sqlalchemy import ForeignKeyConstraint, create_engine, text
-
 
 ROOT = Path(__file__).resolve().parents[1]
 

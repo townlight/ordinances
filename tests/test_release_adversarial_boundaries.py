@@ -5,7 +5,6 @@ import importlib
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-
 LEGACY_STAFF_HEADERS = {
     "X-Townlight-Code-Role": "staff",
     "X-Townlight-Code-Actor": "release-gate@example.gov",

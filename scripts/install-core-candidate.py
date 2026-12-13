@@ -7,14 +7,14 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-from importlib import metadata
 import json
-from pathlib import Path
 import re
 import subprocess
 import sys
 import tempfile
 import tomllib
+from importlib import metadata
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 

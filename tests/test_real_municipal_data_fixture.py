@@ -3,6 +3,7 @@ from __future__ import annotations
 from importlib.resources import files
 
 import pytest
+from conftest import build_suite_staff_headers
 from httpx import ASGITransport, AsyncClient
 
 from townlight_code.real_municipal_fixtures import (
@@ -10,9 +11,6 @@ from townlight_code.real_municipal_fixtures import (
     PORTLAND_SECTIONS,
     portland_backyard_livestock_payload,
 )
-
-
-from conftest import build_suite_staff_headers
 
 STAFF_HEADERS = build_suite_staff_headers()
 

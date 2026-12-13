@@ -8,9 +8,7 @@ from __future__ import annotations
 
 import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import JSONB, UUID
-
 from townlight_core.db import Base
-
 
 SCHEMA = "townlight_code"
 
@@ -188,16 +186,16 @@ ordinance_events = sa.Table(
 
 
 __all__ = [
-    "Base",
     "SCHEMA",
+    "Base",
+    "code_chapters",
+    "code_questions",
+    "code_sections",
     "code_sources",
     "code_titles",
-    "code_chapters",
-    "code_sections",
-    "section_versions",
-    "section_citations",
     "interpretation_notes",
-    "plain_language_summaries",
-    "code_questions",
     "ordinance_events",
+    "plain_language_summaries",
+    "section_citations",
+    "section_versions",
 ]

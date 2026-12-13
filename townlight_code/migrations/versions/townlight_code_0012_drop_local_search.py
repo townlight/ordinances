@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from alembic import op
 
-
 revision = "townlight_code_0012"
 down_revision = "townlight_code_0011"
 branch_labels = None

@@ -23,7 +23,6 @@ from townlight_code.import_connectors import ImportConnectorStore, provenance_re
 from townlight_code.section_lifecycle import SectionLifecycleStore
 from townlight_code.source_registry import SourceRegistryStore
 
-
 MOCK_CITY_CODE_CHANGED_SINCE = "2026-05-01T12:00:00Z"
 
 

@@ -7,14 +7,13 @@ import hashlib
 import hmac
 import json
 import os
-from pathlib import Path
 import tempfile
 import time
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 from fastapi import HTTPException
-
 
 CODE_STAFF_ROLES = frozenset({"code_admin", "staff"})
 _DEFAULT_TOKEN_TTL = timedelta(minutes=15)
@@ -150,6 +149,8 @@ def _load_validator():
     try:
         from townlight_core.auth.suite_session import (  # type: ignore[import-not-found]
             SuiteSessionConfigError as ImportedSuiteSessionConfigError,
+        )
+        from townlight_core.auth.suite_session import (
             validate_suite_session_token as imported_validate_suite_session_token,
         )
 

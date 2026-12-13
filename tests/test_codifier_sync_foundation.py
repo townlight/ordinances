@@ -23,7 +23,6 @@ from townlight_code.mock_city_environment import (
 from townlight_code.section_lifecycle import SectionLifecycleStore
 from townlight_code.source_registry import SourceRegistryStore
 
-
 ROOT = Path(__file__).resolve().parents[1]
 
 STAFF_HEADERS = build_suite_staff_headers()

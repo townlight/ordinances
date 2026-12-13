@@ -5,7 +5,6 @@ from __future__ import annotations
 from html import escape
 from typing import Any
 
-
 EXPORT_VERSION = "townlight_code.records_ready.v1"
 
 

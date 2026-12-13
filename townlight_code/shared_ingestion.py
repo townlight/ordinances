@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import asyncio
-from dataclasses import dataclass
-from datetime import UTC, date, datetime
 import os
-from pathlib import Path
 import re
 import uuid
+from dataclasses import dataclass
+from datetime import UTC, date, datetime
+from pathlib import Path
 from typing import Any
 
 import sqlalchemy as sa
@@ -16,7 +16,6 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from townlight_code.import_connectors import _empty_counts
-
 
 LONGMONT_SOURCE_ID = "longmont-co-code-ordinances-2025"
 LONGMONT_SOURCE_NAME = "Longmont, CO Code of Ordinances"
@@ -37,7 +36,7 @@ _RUNNING_TITLE_NAMES = (
     "REVENUE AND FINANCE",
 )
 _RUNNING_LINE_RE = re.compile(
-    (
+    
         r"^(?:"
         rf"[A-Z][A-Z &]+ {_SECTION_SYMBOL_RE} \d{{1,2}}\.\d{{2}}(?:\.\d{{3}})?|"
         rf"{_SECTION_SYMBOL_RE} \d{{1,2}}\.\d{{2}}(?:\.\d{{3}}){{0,2}}(?: LONGMONT(?: CODE)?)?|"
@@ -46,7 +45,7 @@ _RUNNING_LINE_RE = re.compile(
         r"Supp\. No\. \d+|"
         + "|".join(re.escape(title) for title in _RUNNING_TITLE_NAMES)
         + r")$"
-    )
+    
 )
 class SharedIngestionError(ValueError):
     """Shared ingestion failure with an operator-facing fix path."""
@@ -93,7 +92,12 @@ async def build_longmont_import_from_shared_ingestion(
     session_factory = async_sessionmaker(engine, expire_on_commit=False)
     try:
         async with session_factory() as session:
-            from townlight_core.ingest import Document, DocumentChunk, compute_file_hash, ingest_file
+            from townlight_core.ingest import (
+                Document,
+                DocumentChunk,
+                compute_file_hash,
+                ingest_file,
+            )
 
             source = await _get_or_create_data_source(session, actor=actor)
             file_hash = await asyncio.to_thread(compute_file_hash, resolved_pdf)
@@ -421,7 +425,7 @@ def _structuring_text_from_source(*, pdf_path: Path, chunks: list) -> str:
             return _extract_pdf_column_text(pdf_path)
         except SharedIngestionError:
             raise
-        except Exception:
+        except Exception:  # noqa: BLE001
             return _dedupe_overlapping_chunk_text(chunks)
     return _dedupe_overlapping_chunk_text(chunks)
 
@@ -431,7 +435,7 @@ def _extract_pdf_column_text(pdf_path: Path) -> str:
         return _extract_pdf_block_text(pdf_path)
     except SharedIngestionError:
         raise
-    except Exception:
+    except Exception:  # noqa: BLE001
         return _extract_pdf_word_column_text(pdf_path)
 
 

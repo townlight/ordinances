@@ -4,7 +4,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PROVENANCE_SCRIPT = REPO_ROOT / "scripts" / "verify-release-provenance.py"
 FIXTURES_DIR = REPO_ROOT / "tests" / "fixtures" / "release_provenance"

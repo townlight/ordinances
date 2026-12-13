@@ -7,7 +7,6 @@ import pytest
 from conftest import build_suite_staff_headers
 from httpx import ASGITransport, AsyncClient
 
-
 ROOT = Path(__file__).resolve().parents[1]
 
 STAFF_HEADERS = build_suite_staff_headers()

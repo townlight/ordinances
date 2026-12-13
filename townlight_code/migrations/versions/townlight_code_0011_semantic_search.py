@@ -7,7 +7,6 @@ from alembic import op
 
 from townlight_code.migrations.guards import idempotent_create_table
 
-
 revision = "townlight_code_0011"
 down_revision = "townlight_code_0010"
 branch_labels = None

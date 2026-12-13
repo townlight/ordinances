@@ -9,7 +9,6 @@ from httpx import ASGITransport, AsyncClient
 
 from townlight_code.source_registry import SOURCE_STATES, SOURCE_TRANSITIONS, validate_transition
 
-
 ROOT = Path(__file__).resolve().parents[1]
 LEGACY_STAFF_HEADERS = {
     "X-Townlight-Code-Role": "staff",

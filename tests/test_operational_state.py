@@ -5,7 +5,10 @@ from pathlib import Path
 
 from townlight_code.codifier_sync import CodifierSyncRepository
 from townlight_code.import_connectors import ImportConnectorRepository
-from townlight_code.mock_city_environment import mock_city_codifier_contracts, mock_city_import_payload
+from townlight_code.mock_city_environment import (
+    mock_city_codifier_contracts,
+    mock_city_import_payload,
+)
 from townlight_code.operational_state import OperationalStateRepository, OperationalStateStore
 from townlight_code.ordinance_handoff import OrdinanceHandoffRepository
 from townlight_code.section_lifecycle import SectionLifecycleRepository

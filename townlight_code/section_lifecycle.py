@@ -19,7 +19,6 @@ from townlight_code.semantic_search import (
     embedding_config_from_env,
 )
 
-
 VERSION_STATUSES = {"draft", "pending", "adopted", "superseded", "retired"}
 SECTION_NUMBER_RE = re.compile(r"\b\d{1,2}\.\d{2}\.\d{3}\b")
 DEFAULT_SEMANTIC_SCORE_FLOOR = 0.58
@@ -768,7 +767,7 @@ class SectionLifecycleRepository(SectionLifecycleStore):
                     seen.add(match.section_id)
                     if len(ranked) >= 5:
                         break
-        except Exception:
+        except Exception:  # noqa: BLE001
             return []
         return ranked
 

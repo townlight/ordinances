@@ -11,7 +11,6 @@ import sqlalchemy as sa
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.dialects.postgresql import JSONB
 
-
 QUESTION_STATUSES = {"draft", "approved", "retired"}
 QUESTION_AUDIENCES = {"public", "staff"}
 DISCOVERY_CLASSIFICATION = "navigation_aid_not_legal_determination"

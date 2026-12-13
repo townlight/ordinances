@@ -7,9 +7,11 @@ import pytest
 from conftest import build_suite_staff_headers
 from httpx import ASGITransport, AsyncClient
 
-from townlight_code.mock_city_environment import mock_city_codifier_contracts, mock_city_import_payload
+from townlight_code.mock_city_environment import (
+    mock_city_codifier_contracts,
+    mock_city_import_payload,
+)
 from townlight_code.operational_state import OperationalStateRepository
-
 
 STAFF_HEADERS = build_suite_staff_headers()
 LEGACY_STAFF_HEADERS = {
@@ -133,7 +135,7 @@ async def test_staff_operational_state_does_not_require_external_deployment(
     client: AsyncClient,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    def fail_network(*args, **kwargs):  # noqa: ANN002, ANN003
+    def fail_network(*args, **kwargs):
         raise AssertionError("operational-state endpoint attempted outbound network")
 
     monkeypatch.setattr(socket, "create_connection", fail_network)
