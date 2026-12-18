@@ -5,9 +5,17 @@
 
 ## [Unreleased]
 
+## [1.0.9] - 2026-12-18
+
 - License note: versions already released keep the license they shipped with
   (AGPL-3.0-only); new versions are Apache-2.0 for code and CC BY 4.0 for
   documents.
+- Adds standalone Linux server install support: `docs/install-linux.md`
+  (Docker Compose install, ports, staff access, backup/restore, update and
+  troubleshooting), `restart: unless-stopped` on every Compose service,
+  Townlight Core built in the Dockerfile from the pinned commit
+  `9dc56e1899fd1324440df23419bb1acd314d3489` in `config/core-source.json`, and
+  default host API port `8002` (`TOWNLIGHT_CODE_PORT`).
 - Aligns the default local Ollama answer model with the city-core installer
   pull set by using `gemma4:e4b` when `CIVICCODE_OLLAMA_MODEL` is unset.
 - Hardened the existing CivicClerk ordinance-event intake route with an
