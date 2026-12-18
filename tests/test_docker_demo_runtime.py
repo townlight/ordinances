@@ -73,7 +73,7 @@ def test_docker_product_artifacts_document_seeded_compose_runtime() -> None:
     assert "pgvector/pgvector:pg17" in compose
     assert "TOWNLIGHT_CODE_DEMO_SEED" in compose
     assert "TOWNLIGHT_CODE_STAFF_TRUSTED_PROXY_CIDRS" in compose
-    assert "127.0.0.1:${TOWNLIGHT_CODE_PORT:-8000}:8000" in compose
+    assert "127.0.0.1:${TOWNLIGHT_CODE_PORT:-8002}:8000" in compose
     assert "172.16.0.0/12" not in compose
     assert "172.16.0.0/12" not in env_example
     assert "alembic -c townlight_code/migrations/alembic.ini upgrade head" in dockerfile

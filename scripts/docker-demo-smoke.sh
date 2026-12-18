@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-BASE_URL="${TOWNLIGHT_CODE_SMOKE_BASE_URL:-http://127.0.0.1:8000}"
+BASE_URL="${TOWNLIGHT_CODE_SMOKE_BASE_URL:-http://127.0.0.1:8002}"
 
 echo "==> TownlightCode Docker demo health"
 for _ in $(seq 1 60); do
