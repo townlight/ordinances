@@ -7,14 +7,19 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl \
+    && apt-get install -y --no-install-recommends build-essential curl git \
     && rm -rf /var/lib/apt/lists/*
 
 COPY pyproject.toml README.md CHANGELOG.md USER-MANUAL.md LICENSE-CODE LICENSE-DOCS ./
+COPY config/core-source.json ./config/core-source.json
+COPY scripts/install-core-candidate.py ./scripts/install-core-candidate.py
+
+RUN python -m pip install --upgrade pip build \
+    && python scripts/install-core-candidate.py
+
 COPY townlight_code ./townlight_code
 
-RUN python -m pip install --upgrade pip \
-    && python -m pip install .
+RUN python -m pip install .
 
 EXPOSE 8000
 
