@@ -136,7 +136,8 @@ jobs:
   build:
     name: Build, attest, and verify release candidate
     if: github.event_name == 'push'
-    runs-on: ubuntu-latest
+    # Pinned: Playwright 1.57.0 does not support ubuntu26.04 (ubuntu-latest).
+    runs-on: ubuntu-24.04
     needs: preflight
     timeout-minutes: 120
     steps:
