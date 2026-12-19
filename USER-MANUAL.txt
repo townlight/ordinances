@@ -87,7 +87,7 @@ Beta identity
 
   Windows MSI version                 1.11.0.1
 
-  Product component                   townlight-code 1.0.9
+  Product component                   townlight-code 1.0.10
 
   Principal import package            townlight_code
 

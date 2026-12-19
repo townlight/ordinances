@@ -820,7 +820,7 @@ async def root() -> dict[str, str]:
         "api_base": "/api/v1/townlight_code",
         "future_public_path": "/townlight_code",
         "next_step": (
-            "TownlightCode v1.0.9 persists section/version lifecycle records, "
+            "TownlightCode v1.0.10 persists section/version lifecycle records, "
             "popular-question discovery aids, staff notes, plain-language "
             "summaries, TownlightMeetings handoff records, handoff audit events, and "
             "local import job ledgers, codifier sync source state, and "
