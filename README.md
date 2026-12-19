@@ -1,6 +1,6 @@
 ## Linux server install
 
-To run Townlight Code as a standalone service on a Linux server with Docker Compose, see [docs/install-linux.md](docs/install-linux.md).
+Quick start on Ubuntu with Docker Engine and the Compose plugin: from the repository root, run `./install.sh`. It checks Docker, creates `.env` from `docker.env.example` with a random database password if `.env` is missing (an existing `.env` is kept), starts Docker Compose, waits for `/health`, and prints the URL. `./install.sh --dry-run` checks only and writes nothing; `--no-open` is accepted and ignored. To run Townlight Code as a standalone service on a Linux server with Docker Compose, see [docs/install-linux.md](docs/install-linux.md).
 
 ## Windows 1.12.0.1 current release
 
