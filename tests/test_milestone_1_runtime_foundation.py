@@ -34,7 +34,7 @@ def test_pyproject_declares_runtime_package_and_release_version() -> None:
     data = load_pyproject()
 
     assert data["project"]["name"] == "townlight-code"
-    assert data["project"]["version"] == "1.0.9"
+    assert data["project"]["version"] == "1.0.10"
     assert "Townlight Code" in data["project"]["description"]
 
 
@@ -94,7 +94,7 @@ async def test_root_endpoint_explains_current_user_experience() -> None:
     assert payload["api_base"] == "/api/v1/townlight_code"
     assert payload["future_public_path"] == "/townlight_code"
     assert payload["next_step"] == (
-        "TownlightCode v1.0.9 persists section/version lifecycle records, "
+        "TownlightCode v1.0.10 persists section/version lifecycle records, "
         "popular-question discovery aids, staff notes, plain-language "
         "summaries, TownlightMeetings handoff records, handoff audit events, and "
         "local import job ledgers, codifier sync source state, and "
@@ -133,7 +133,7 @@ async def test_health_endpoint_is_actionable_for_it_staff() -> None:
     assert payload == {
         "status": "ok",
         "service": "townlight_code",
-        "version": "1.0.9",
+        "version": "1.0.10",
         "townlight_core": "1.3.0.dev3",
     }
 
@@ -204,6 +204,6 @@ def test_current_facing_docs_describe_runtime_foundation_honestly() -> None:
         text = (ROOT / relative).read_text(encoding="utf-8")
         assert "Townlight Beta 1" in text
         assert "Apache-2.0" in text
-        assert "1.0.9" in text
+        assert "1.0.10" in text
         for claim in ("scaffold only", "not installable yet", "legal advice is available", "automatic ordinance codification is available"):
             assert claim not in text.lower()

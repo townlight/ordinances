@@ -5,6 +5,11 @@
 
 ## [Unreleased]
 
+## [1.0.10] - 2026-12-18
+
+- Release workflow now runs on ubuntu-24.04 (ubuntu-latest moved to 26.04,
+  which Playwright cannot install browsers on); no product change since 1.0.9.
+
 ## [1.0.9] - 2026-12-18
 
 - License note: versions already released keep the license they shipped with

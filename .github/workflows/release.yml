@@ -9,7 +9,7 @@ on:
       release_tag:
         description: "Published release tag to rehearse from cold caches"
         required: true
-        default: "v1.0.9"
+        default: "v1.0.10"
 
 permissions:
   contents: write
@@ -136,7 +136,8 @@ jobs:
   build:
     name: Build, attest, and verify release candidate
     if: github.event_name == 'push'
-    runs-on: ubuntu-latest
+    # Pinned: Playwright 1.57.0 does not support ubuntu26.04 (ubuntu-latest).
+    runs-on: ubuntu-24.04
     needs: preflight
     timeout-minutes: 120
     steps:
