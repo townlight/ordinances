@@ -85,7 +85,7 @@ Staff should begin with First run and Daily workflow. Administrators should also
 |----|----|
 | Documentation | Townlight Beta 1 |
 | Windows MSI version | 1.12.0.1 |
-| Product component | townlight-code 1.0.10 |
+| Product component | townlight-code 1.0.11 |
 | Principal import package | townlight_code |
 | Native desktop source version | 1.12.0-1 |
 | Published MSI checksums | [SHA-256 checksums](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.12.0.1/SHA256SUMS-Windows-1.12.0.1.txt) and [Windows acceptance summary](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.12.0.1/ACCEPTANCE-Windows-1.12.0.1.md) |
