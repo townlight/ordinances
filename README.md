@@ -91,7 +91,7 @@ Staff should begin with First run and Daily workflow. Administrators should also
 |----|----|
 | Documentation | Townlight Beta 1 |
 | Windows MSI version | 1.12.0.1 |
-| Product component | townlight-code 1.0.10 |
+| Product component | townlight-code 1.0.11 |
 | Principal import package | townlight_code |
 | Native desktop source version | 1.12.0-1 |
 | Published MSI checksums | [SHA-256 checksums](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.12.0.1/SHA256SUMS-Windows-1.12.0.1.txt) and [Windows acceptance summary](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.12.0.1/ACCEPTANCE-Windows-1.12.0.1.md) |
@@ -506,13 +506,13 @@ with your locally built wheel directory from the matching pinned source and veri
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 $candidateWheels = (Resolve-Path 'C:\path\to\candidate-wheels').Path
-python -m pip install (Join-Path $candidateWheels 'townlight_core-1.3.0.dev3-py3-none-any.whl')
-python -m pip install (Join-Path $candidateWheels 'townlight_code-1.0.10-py3-none-any.whl')
+python -m pip install (Join-Path $candidateWheels 'townlight_core-1.3.0.dev4-py3-none-any.whl')
+python -m pip install (Join-Path $candidateWheels 'townlight_code-1.0.11-py3-none-any.whl')
 python -c "import townlight_code; from importlib.metadata import version; print(version('townlight-code'))"
 ```
 
 Expected principal import: `townlight_code`; expected distribution version:
-`1.0.10`. For standalone component workflow testing, use a fresh empty database and profile. These component commands do not perform a Windows MSI upgrade. See First run for the supported Windows upgrade.
+`1.0.11`. For standalone component workflow testing, use a fresh empty database and profile. These component commands do not perform a Windows MSI upgrade. See First run for the supported Windows upgrade.
 
 ## License and responsible use
 

@@ -87,7 +87,7 @@ Beta identity
 
   Windows MSI version                 1.11.0.1
 
-  Product component                   townlight-code 1.0.10
+  Product component                   townlight-code 1.0.11
 
   Principal import package            townlight_code
 
@@ -504,11 +504,11 @@ In a new Windows virtual environment, replace the example wheel-directory path w
     python -m venv .venv
     .\.venv\Scripts\Activate.ps1
     $candidateWheels = (Resolve-Path 'C:\path\to\candidate-wheels').Path
-    python -m pip install (Join-Path $candidateWheels 'townlight_core-1.3.0.dev3-py3-none-any.whl')
-    python -m pip install (Join-Path $candidateWheels 'townlight_code-1.0.10-py3-none-any.whl')
+    python -m pip install (Join-Path $candidateWheels 'townlight_core-1.3.0.dev4-py3-none-any.whl')
+    python -m pip install (Join-Path $candidateWheels 'townlight_code-1.0.11-py3-none-any.whl')
     python -c "import townlight_code; from importlib.metadata import version; print(version('townlight-code'))"
 
-Expected principal import: townlight_code; expected distribution version: 1.0.10. For standalone component workflow testing, use a fresh empty database and profile. These component commands do not perform a Windows MSI upgrade. See First run for the supported Windows upgrade.
+Expected principal import: townlight_code; expected distribution version: 1.0.11. For standalone component workflow testing, use a fresh empty database and profile. These component commands do not perform a Windows MSI upgrade. See First run for the supported Windows upgrade.
 
 License and responsible use
 

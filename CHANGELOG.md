@@ -5,6 +5,10 @@
 
 ## [Unreleased]
 
+## [1.0.11] - 2026-12-20
+
+- Pins Townlight Core 1.3.0.dev4 (adds `sharepoint` and `m365_mail` source types, core#121; collation-independent repeat catalog import, core#122). Part of Townlight for Windows 1.13.0.1.
+
 ## [1.0.10] - 2026-12-18
 
 - Release workflow now runs on ubuntu-24.04 (ubuntu-latest moved to 26.04,
