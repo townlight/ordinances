@@ -16,10 +16,10 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.11"
           cache: pip
@@ -28,15 +28,15 @@ jobs:
           python -m pip install build
           python scripts/install-core-candidate.py
       - name: Checkout canonical TownlightCore provenance fixtures
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: townlight/core
-          ref: 4a4d64cf742eeeadfef06dc05e68e6758cc40278
+          ref: 90b54c3c56205173c70246b195e1f9bd1f5bd2a1
           path: .tmp-townlight_core
       - name: Verify adversarial release provenance fixtures
         run: python scripts/verify-release-provenance.py --fixtures-dir .tmp-townlight_core/tests/fixtures/release_provenance
       - name: Install cosign
-        uses: sigstore/cosign-installer@v4.1.4
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab
       - name: Verify published release tag and target commit provenance
         env:
           GH_TOKEN: ${{ github.token }}

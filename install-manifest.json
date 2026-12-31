@@ -46,6 +46,6 @@
     "Source registration, source status transitions, title/chapter/section creation, section versioning, and staff curation/import/sync actions",
     "Staff workbench pages and staff API routes (/staff/*, /api/v1/townlight_code/staff/*)",
     "Agent Access policy, token, and audit administration (/api/v1/agent/policy, /api/v1/agent/tokens, /api/v1/agent/audit)",
-    "API docs (/openapi.json, /docs, /redoc); agent tokens blocked"
+    "API docs (/openapi.json, /docs, /redoc) are disabled (not served); agent tokens blocked on those paths"
   ]
 }

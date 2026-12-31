@@ -138,6 +138,9 @@ app = FastAPI(
     title="TownlightCode",
     version=__version__,
     summary="Runtime foundation for TownlightCode municipal code access workflows.",
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
 )
 FRONTEND_DIST = Path(__file__).resolve().parent / "frontend_dist"
 if (FRONTEND_DIST / "assets").exists():
