@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ipaddress
 import os
 from contextvars import ContextVar
 from datetime import date, datetime
@@ -21,6 +22,7 @@ from townlight_core.auth import (
 )
 
 from townlight_code import __version__
+from townlight_code.agent_ready import mount_code_agent_ready
 from townlight_code.citation_contract import build_citation_payload, refusal
 from townlight_code.codifier_sync import (
     CodifierSyncError,
@@ -584,12 +586,45 @@ def _require_staff(
     return _require_staff_from_trusted_headers(request, config)
 
 
+def _is_loopback_host(host: str | None) -> bool:
+    if not host:
+        return False
+    cleaned = host.strip().strip("[]")
+    if cleaned.lower() == "localhost":
+        return True
+    try:
+        address = ipaddress.ip_address(cleaned)
+    except ValueError:
+        return False
+    if address.is_loopback:
+        return True
+    mapped = getattr(address, "ipv4_mapped", None)
+    return bool(mapped and mapped.is_loopback)
+
+
 def _require_staff_from_trusted_headers(
     request: Request,
     config: TrustedHeaderAuthConfig,
 ) -> str:
+    client_host = request.client.host if request.client else None
+    forwarded_for = (request.headers.get("x-forwarded-for") or "").strip()
+    if forwarded_for and _is_loopback_host(client_host):
+        raise HTTPException(
+            status_code=403,
+            detail={
+                "message": (
+                    "Forwarded staff header requests cannot claim a loopback trusted-proxy address."
+                ),
+                "fix": (
+                    "Do not forward X-Forwarded-For to the loopback staff shell; use a reverse "
+                    "proxy that strips client-supplied staff headers and list the real client "
+                    "address in TOWNLIGHT_CODE_STAFF_TRUSTED_PROXY_CIDRS, or use a suite-session "
+                    "bearer token."
+                ),
+            },
+        )
     enforce_trusted_proxy_source(
-        request.client.host if request.client else None,
+        client_host,
         service_name="TownlightCode",
         feature_name="staff endpoint access",
         config=config,
@@ -2147,3 +2182,6 @@ def _seed_demo_city_if_enabled() -> None:
         pass
 
     _demo_seed_key = seed_key
+
+
+mount_code_agent_ready(app)

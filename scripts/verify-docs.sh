@@ -68,6 +68,11 @@ required=(
   "tests/fixtures/milestone_12/official_html_extract.json"
   "tests/fixtures/milestone_12/broken_missing_section.json"
   "tests/test_popular_questions_related_discovery.py"
+  "install-manifest.json"
+  "docs/AGENT-API.md"
+  "docs/llms.txt"
+  "townlight_code/agent_ready.py"
+  "tests/test_agent_ready.py"
 )
 
 echo "==> Required-artifact check"

@@ -94,6 +94,37 @@ Staff should begin with First run and Daily workflow. Administrators should also
 | Current owned software license | Apache-2.0 (code); CC BY 4.0 (documents) |
 | Acceptance composition | Townlight for Windows 1.13.0.3 was tested on the exact signed installer: a fresh installation and an upgrade from 1.13.0.2 passed in strict mode, and uninstall kept every city data file unchanged. These tests use synthetic data and a test portal, not real city data. |
 
+## Agent-Ready discovery and operator controls
+
+Townlight Code implements the [ForkCommons Agent-Ready Standard v1.0](https://github.com/forkcommons/.github/blob/main/docs/AGENT-READY-STANDARD.md). The signed Windows 1.13.0.3 MSI (Townlight Code 1.0.11 with Townlight Core 1.3.0.dev4) is Level 1: `install-manifest.json` describes the verified download, checksums, silent install, headless bootstrap, and `/health`. Unreleased `main` (Townlight Code 1.0.11 with Townlight Core 1.3.0.dev5) adds Level 2 discovery and Level 3 operator-controlled delegated access. See [docs/AGENT-API.md](docs/AGENT-API.md) for the full endpoint, policy, MCP, and human-only gate reference.
+
+### For non-technical staff
+
+Nothing changes in the clerk workflow. Public read-only code lookup pages and JSON endpoints — the public lookup site, section text and exports, source catalog, search, popular questions, related sections, citations, and staff-approved plain-language summaries — are readable by automated assistants by default, while AI training crawlers are off. Turning public agent access off returns a 403 message on the shared public lookup pages and JSON routes for human visitors too until it is turned back on; `/health`, `/robots.txt`, static page assets, and staff screens keep working. Source registration, source status transitions, title/chapter/section creation, section versioning, staff imports and sync, and agent access administration require an authenticated human operator session; a delegated agent token can never perform them.
+
+### For technical teams
+
+- **Discovery (unreleased `main`):** `GET /robots.txt` (with `Content-Signal` reflecting live policy), `GET /llms.txt`, and `GET /api/v1/public/openapi.json` (public GET routes only, security schemes stripped).
+- **Public policy switch and rate limit:** `TOWNLIGHT_CODE_PUBLIC_AGENTS_ENABLED` (default on), `TOWNLIGHT_CODE_AI_TRAINING_ALLOWED` (default off), `TOWNLIGHT_CODE_DELEGATED_AGENTS_ENABLED` (default off), and `TOWNLIGHT_CODE_AGENT_RATE_LIMIT_PER_MINUTE` (default 60). Invalid values fail closed. One shared per-client sliding-window bucket covers `/llms.txt`, `/api/v1/public/openapi.json`, the public lookup pages and JSON routes, and `GET /api/v1/townlight_code/sources`; `/health`, `/robots.txt`, and static files under `/townlight_code/app/assets/` are excluded so page scripts and styles still load when public agent access is off.
+- **Operator controls:** authenticated staff API routes at `/api/v1/agent/policy`, `/api/v1/agent/tokens`, `DELETE /api/v1/agent/tokens/{id}`, and `/api/v1/agent/audit`, secured by the existing Townlight Code staff session (suite-session bearer token, trusted-header staff proxy, or test dependency override). A dedicated Agent Access UI panel or CLI command is pending; the API routes are the complete control surface today. `/openapi.json`, `/docs`, and `/redoc` are API documentation pages; delegated agent tokens are blocked on them.
+- **Delegated agents:** scoped `tl_agent_...` Bearer tokens (hashed at rest, revocable) call `POST /api/v1/agent/mcp` (JSON-RPC 2.0) with the `code_health` and `code_public_sources` tools. Every authenticated call is recorded in the bounded persisted audit log.
+- **Docker deployment:** the Agent Access sidecar is persisted at `/data/agent-access/townlight-code.json` in the `townlight_code-agent-access` volume (`TOWNLIGHT_CODE_AGENT_ACCESS_PATH`), so policy, tokens, and audit survive rebuilds and updates. Uvicorn runs with `--proxy-headers` and trusts `X-Forwarded-For` from `TOWNLIGHT_CODE_TRUSTED_PROXIES` (default Docker bridge gateway `172.30.0.1`), giving each resident an independent public rate-limit bucket behind a reverse proxy. Forwarded staff header requests that claim a loopback client address are rejected with 403; list the real client address in `TOWNLIGHT_CODE_STAFF_TRUSTED_PROXY_CIDRS` or use a suite-session bearer token.
+
+### Architecture
+
+```mermaid
+flowchart LR
+  Human["Human staff session"] -->|"Suite bearer / trusted header"| Operator["Operator API /api/v1/agent/*"]
+  Operator -->|"policy + tokens + audit"| Store["AgentAccessStore sidecar"]
+  Agent["Delegated agent (tl_agent_...)"] -->|"POST /api/v1/agent/mcp"| MCP["MCP JSON-RPC endpoint"]
+  MCP --> Store
+  MCP --> Tools["code_health, code_public_sources"]
+  Public["Public reader / live agent"] -->|"policy + rate limit"| Discovery["robots.txt, llms.txt, public OpenAPI"]
+  Public --> PublicRoutes["/townlight_code, /api/v1/townlight_code public reads"]
+  Agent -.->|"403 human-only gate"| Blocked["Staff routes, source writes, agent admin"]
+  PublicRoutes --> Stores["SourceRegistryStore, SectionLifecycleStore, PublicDiscoveryStore"]
+```
+
 ## First run
 
 ### Fresh installation
