@@ -182,14 +182,14 @@ fi
 
 step "Building and starting Townlight Code"
 if ! docker compose up -d --build; then
-    fail "Docker Compose did not start every Townlight Code service. Check for port conflicts, then run 'docker compose ps' and 'docker compose logs api postgres' from $ROOT_DIR."
+    fail "Docker Compose did not start every Townlight Code service. Check for port conflicts or a Docker network subnet overlap (set TOWNLIGHT_CODE_DOCKER_SUBNET, TOWNLIGHT_CODE_DOCKER_GATEWAY, and TOWNLIGHT_CODE_TRUSTED_PROXIES together; see docs/install-linux.md Troubleshooting), then run 'docker compose ps' and 'docker compose logs api postgres' from $ROOT_DIR."
 fi
 
 running_services="$(docker compose ps --status running --services)" || \
     fail "Could not verify running Docker Compose services. Run 'docker compose ps' from $ROOT_DIR for details."
 for required_service in postgres api; do
     if ! grep -qx "$required_service" <<<"$running_services"; then
-        fail "Docker Compose service '$required_service' is not running. Check for port conflicts, then run 'docker compose ps' and 'docker compose logs $required_service' from $ROOT_DIR."
+        fail "Docker Compose service '$required_service' is not running. Check for port conflicts or a Docker network subnet overlap (set TOWNLIGHT_CODE_DOCKER_SUBNET, TOWNLIGHT_CODE_DOCKER_GATEWAY, and TOWNLIGHT_CODE_TRUSTED_PROXIES together; see docs/install-linux.md Troubleshooting), then run 'docker compose ps' and 'docker compose logs $required_service' from $ROOT_DIR."
     fi
 done
 

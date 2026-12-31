@@ -305,7 +305,7 @@ def mount_code_agent_ready(app: FastAPI) -> AgentAccessStore:
         app_path = strip_root_prefix(raw_path, root_path)
         method = request.method.upper()
         is_public_read = is_public_agent_read_path(app_path) or (
-            method == "GET" and app_path in _PUBLIC_GET_ONLY_PATHS
+            method in {"GET", "HEAD"} and app_path in _PUBLIC_GET_ONLY_PATHS
         )
         if not is_public_read:
             try:
@@ -321,11 +321,11 @@ def mount_code_agent_ready(app: FastAPI) -> AgentAccessStore:
         app_path = strip_root_prefix(raw_path, root_path)
         method = request.method.upper()
         is_public_read = is_public_agent_read_path(app_path) or (
-            method == "GET" and app_path in _PUBLIC_GET_ONLY_PATHS
+            method in {"GET", "HEAD"} and app_path in _PUBLIC_GET_ONLY_PATHS
         )
         if not is_public_read or app_path in _SELF_HANDLED_PATHS:
             return await call_next(request)
-        if (method == "GET" and app_path in _PUBLIC_GET_ONLY_PATHS) or (
+        if (method in {"GET", "HEAD"} and app_path in _PUBLIC_GET_ONLY_PATHS) or (
             app_path in _RATE_LIMITED_DISCOVERY_PATHS
         ):
             enforce_policy = True

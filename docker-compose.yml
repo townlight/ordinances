@@ -49,6 +49,9 @@ volumes:
   townlight_code-postgres-data:
   townlight_code-agent-access:
 
+# If 172.30.0.0/24 overlaps an existing Docker network or route, set
+# TOWNLIGHT_CODE_DOCKER_SUBNET, TOWNLIGHT_CODE_DOCKER_GATEWAY, and
+# TOWNLIGHT_CODE_TRUSTED_PROXIES together to matching values in .env.
 networks:
   default:
     ipam:

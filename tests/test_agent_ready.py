@@ -47,6 +47,12 @@ def _reset_agent_policy() -> Any:
         rate_limit_per_minute=60,
     )
     yield
+    store.update_policy(
+        public_agents_enabled=True,
+        ai_training_allowed=False,
+        delegated_agents_enabled=False,
+        rate_limit_per_minute=60,
+    )
 
 
 def _client(ip: str = "198.51.100.20") -> TestClient:
@@ -660,3 +666,29 @@ def test_staff_trusted_headers_reject_forwarded_loopback_claim() -> None:
         headers=OPERATOR_HEADERS,
     )
     assert direct.status_code == 200, direct.text
+
+
+def test_head_requests_enforce_public_policy_and_rate_limit() -> None:
+    operator_client = _operator_client()
+    client = _client("198.51.100.31")
+    policy = operator_client.put(
+        "/api/v1/agent/policy",
+        headers=OPERATOR_HEADERS,
+        json={"rate_limit_per_minute": 1},
+    )
+    assert policy.status_code == 200
+
+    first = client.head("/api/v1/townlight_code/sources")
+    assert first.status_code == 200
+    second = client.head("/api/v1/townlight_code/sources")
+    assert second.status_code == 429
+    assert int(second.headers["retry-after"]) >= 1
+
+    off = operator_client.put(
+        "/api/v1/agent/policy",
+        headers=OPERATOR_HEADERS,
+        json={"public_agents_enabled": False, "rate_limit_per_minute": 60},
+    )
+    assert off.status_code == 200
+    off_head = client.head("/api/v1/townlight_code/sources")
+    assert off_head.status_code == 403

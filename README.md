@@ -352,7 +352,7 @@ Read the [Code API reference](https://townlight.github.io/api/code.html) for eve
 
 ## MCP and automation boundary
 
-No direct product MCP server is exposed by the accepted Townlight desktop or Station boundary. Do not configure an invented `townlight mcp` command or assume an AI client has staff permissions. The integration surfaces for this beta are native IPC, the documented HTTP APIs, source bundle imports, exact exports and the existing Station CLI.
+No direct product MCP server is exposed by the accepted Townlight desktop or Station boundary in the 1.13.0.3 release. (Unreleased `main` adds an operator-controlled, default-off Agent-Ready MCP endpoint; see [Agent-Ready discovery and operator controls](#agent-ready-discovery-and-operator-controls).) Do not configure an invented `townlight mcp` command or assume an AI client has staff permissions. The integration surfaces for this beta are native IPC, the documented HTTP APIs, source bundle imports, exact exports and the existing Station CLI.
 
 The bundled transcription code includes a **optional transcription adapter** as a separate source capability. It offers job-based `transcribe_media`, `get_transcript`, `list_jobs`, `get_job_status` and `export_transcript`, and additional tools declared in that adapter. It uses stdio first and optional Streamable HTTP, with the MCP SDK as an optional extra. It is not automatically launched, authenticated as Townlight staff or accepted as a Townlight product MCP deployment. This documentation does not add such a service.
 
@@ -465,7 +465,7 @@ When an organization ends testing, it controls retention/export and removes acce
 | Hash / SHA256 | A fingerprint of exact bytes. It detects change; it does not establish legal authority. |
 | Idempotency | Repeating the same identified request has the same intended effect; changing its payload can be refused. |
 | IPC | The native desktop command boundary between its browser interface and Rust host. |
-| MCP | Model Context Protocol; no direct Townlight product server is enabled by this beta. |
+| MCP | Model Context Protocol; no direct Townlight product server is enabled by the 1.13.0.3 release (unreleased `main` adds an operator-controlled, default-off Agent-Ready MCP endpoint; see [Agent-Ready discovery and operator controls](#agent-ready-discovery-and-operator-controls)). |
 | Original | Retained source bytes. A reviewed derivative does not replace them. |
 | Provenance | Source, version, date, actor and relationship information retained with evidence. |
 | Revision | An immutable saved version. Later edits do not inherit an earlier review automatically. |
