@@ -23,4 +23,4 @@ RUN python -m pip install .
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "python -m alembic -c townlight_code/migrations/alembic.ini upgrade head && python -m uvicorn townlight_code.main:app --host 0.0.0.0 --port 8000"]
+CMD ["sh", "-c", "python -m alembic -c townlight_code/migrations/alembic.ini upgrade head && exec python -m uvicorn townlight_code.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips=\"${TOWNLIGHT_CODE_TRUSTED_PROXIES:-172.30.0.1}\""]

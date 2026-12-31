@@ -2,10 +2,12 @@ from __future__ import annotations
 
 import os
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
+
+os.environ.setdefault("TOWNLIGHT_CODE_TESTING", "1")
 
 SIBLING_TOWNLIGHT_CORE = Path(__file__).resolve().parents[1].parent / "townlight_core"
 if SIBLING_TOWNLIGHT_CORE.is_dir() and str(SIBLING_TOWNLIGHT_CORE) not in sys.path:
@@ -44,6 +46,16 @@ def build_suite_staff_headers(
         session_id=session_id,
     )
     return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture(autouse=True)
+def _reset_public_rate_limiter() -> Iterator[None]:
+    from townlight_code.main import app
+
+    limiter = getattr(app.state, "public_rate_limiter", None)
+    if limiter is not None:
+        limiter.reset()
+    yield
 
 
 @pytest.fixture()

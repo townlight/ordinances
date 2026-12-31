@@ -5,6 +5,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Implements the ForkCommons Agent-Ready Standard v1.0: `install-manifest.json` (Level 1 for the signed Windows 1.13.0.3 MSI; `unreleased_main_level: 3`), `docs/AGENT-API.md`, and `docs/llms.txt`. On unreleased `main` (pinned to Townlight Core 1.3.0.dev5), adds runtime `/robots.txt`, `/llms.txt`, and `/api/v1/public/openapi.json` discovery, operator-managed public-agent policy and rate limits (one shared per-client bucket; static asset files under `/townlight_code/app/assets/` excluded while public lookup pages return 403 when OFF; OFF also blocks shared public lookup pages for human visitors), scoped delegated `tl_agent_...` Bearer tokens, `POST /api/v1/agent/mcp` (`code_health`, `code_public_sources`), a bounded persisted audit log, and human-only gates blocking agent tokens on staff routes, source writes, API docs, and agent administration. The Docker stack persists the Agent Access sidecar in the `townlight_code-agent-access` volume, passes the policy environment variables, runs Uvicorn with `--proxy-headers` trusting `TOWNLIGHT_CODE_TRUSTED_PROXIES` (default Docker gateway `172.30.0.1`), and rejects forwarded staff header requests claiming a loopback client address.
+
 ## [1.0.11] - 2026-12-20
 
 - Pins Townlight Core 1.3.0.dev4 (adds `sharepoint` and `m365_mail` source types, core#121; collation-independent repeat catalog import, core#122). Part of Townlight for Windows 1.13.0.1.
