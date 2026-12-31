@@ -63,13 +63,13 @@ With the stack running, open these on the server (or through an SSH tunnel) at `
 - `/townlight_code` — public code home and search (synthetic demo content is seeded by default).
 - `/townlight_code/search?q=13.40.020` — search results.
 - `/townlight_code/sections/13.40.020` — section permalink.
-- `/townlight_code/app` — the web application shell and assets. Static scripts and styles under `/townlight_code/app/assets/` are excluded from the public-agent OFF switch and rate limit so the page assets still load when public agent access is off.
+- `/townlight_code/app` — the web application shell and assets. Static scripts and styles under `/townlight_code/app/assets/` are excluded from the public-agent OFF switch and rate limit: asset files stay available, but the public pages `/townlight_code` and `/townlight_code/app` return 403 when public agent access is off.
 
 The API is under `/api/v1/townlight_code/`.
 
 ### Public-agent OFF switch and rate limit
 
-- `TOWNLIGHT_CODE_PUBLIC_AGENTS_ENABLED` defaults to `true`. Turning it off (via `PUT /api/v1/agent/policy` with `{"public_agents_enabled": false}`, or the sidecar/env default) returns HTTP `403` with `{"error":{"code":"public_agents_disabled",...}}` on the shared public lookup pages and public JSON routes. This affects human visitors on those shared public lookup routes too, not only automated agents. `/health` and `/robots.txt` remain available, `/townlight_code/app/assets/` stays available, and staff routes keep working.
+- `TOWNLIGHT_CODE_PUBLIC_AGENTS_ENABLED` defaults to `true`. Turning it off (via `PUT /api/v1/agent/policy` with `{"public_agents_enabled": false}`, or the sidecar/env default) returns HTTP `403` with `{"error":{"code":"public_agents_disabled",...}}` on the shared public lookup pages and public JSON routes. This affects human visitors on those shared public lookup routes too, not only automated agents. `/health` and `/robots.txt` remain available, static asset files under `/townlight_code/app/assets/` stay available (the public lookup pages themselves return 403), and staff routes keep working.
 - Public requests share one per-client sliding-window rate limit (`TOWNLIGHT_CODE_AGENT_RATE_LIMIT_PER_MINUTE`, default `60` per minute) across discovery (`/llms.txt`, `/api/v1/public/openapi.json`), public lookup pages, public JSON routes, and `GET /api/v1/townlight_code/sources`. Exceeding it returns HTTP `429` with a `Retry-After` header. `/health`, `/robots.txt`, and static assets under `/townlight_code/app/assets/` are excluded.
 
 ## Staff access
@@ -87,7 +87,8 @@ Staff pages and staff API routes do not have a browser login in this module. The
     http://127.0.0.1:8000/staff/code
   ```
 
-- To expose staff pages to staff PCs, put a reverse proxy in front of the API that strips any client-supplied `X-Townlight-Code-*` headers and adds its own, and list the real client address (or proxy address) in `TOWNLIGHT_CODE_STAFF_TRUSTED_PROXY_CIDRS`. A forwarded request whose effective client address is loopback is always rejected by the guard above. Alternatively, use a Townlight Core suite-session bearer token (`Authorization: Bearer ...`), which does not depend on trusted proxy headers. That proxy setup is not included or verified in this repository.
+- To expose staff pages to staff PCs, put a reverse proxy in front of the API that strips any client-supplied `X-Townlight-Code-*` headers and adds its own, and list the real client address in `TOWNLIGHT_CODE_STAFF_TRUSTED_PROXY_CIDRS`. A forwarded request whose effective client address is loopback is always rejected by the guard above. Alternatively, use a Townlight Core suite-session bearer token (`Authorization: Bearer ...`), which does not depend on trusted proxy headers. That proxy setup is not included or verified in this repository.
+- **Upgrade note for existing installs:** if you previously listed the reverse proxy's own address in `TOWNLIGHT_CODE_STAFF_TRUSTED_PROXY_CIDRS`, change it to the real client address(es) behind the proxy. When the proxy sends `X-Forwarded-For`, the effective client address is the forwarded client address, not the proxy address; listing only the proxy address returns 403 for forwarded staff requests, and a forwarded loopback address is always rejected.
 
 The same trust rule applies to the TownlightMeetings ordinance handoff intake routes. Setting `TOWNLIGHT_CODE_INTAKE_SECRET` lets TownlightMeetings authorize with the matching `X-Townlight-Code-Intake-Secret` header or bearer token; when it is empty (the default), those routes fall back to the trusted-proxy staff check.
 

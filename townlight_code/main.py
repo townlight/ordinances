@@ -607,8 +607,8 @@ def _require_staff_from_trusted_headers(
     config: TrustedHeaderAuthConfig,
 ) -> str:
     client_host = request.client.host if request.client else None
-    forwarded_for = (request.headers.get("x-forwarded-for") or "").strip()
-    if forwarded_for and _is_loopback_host(client_host):
+    forwarded_for_present = "x-forwarded-for" in request.headers
+    if forwarded_for_present and _is_loopback_host(client_host):
         raise HTTPException(
             status_code=403,
             detail={

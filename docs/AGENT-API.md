@@ -37,7 +37,7 @@ The sidecar path resolves in this order: `TOWNLIGHT_CODE_AGENT_ACCESS_PATH`, `TO
 | `GET /` | Runtime status JSON |
 | `GET /townlight_code` | Resident-facing public lookup HTML |
 | `GET /townlight_code/app` | Public application shell |
-| `GET /townlight_code/app/` | Public application static assets (static files under `/townlight_code/app/assets/` are excluded from the public-agent OFF switch and rate limit so the page assets still load when public agent access is off) |
+| `GET /townlight_code/app/` | Public application static assets (static files under `/townlight_code/app/assets/` are excluded from the public-agent OFF switch and rate limit: asset files stay available, but the public pages `/townlight_code` and `/townlight_code/app` return 403 when public agent access is off) |
 | `GET /townlight_code/search` | Public search HTML |
 | `GET /townlight_code/answer` | Public cited-answer HTML |
 | `GET /townlight_code/sections/{section_ref}` | Public section lookup HTML |
@@ -60,7 +60,7 @@ The sidecar path resolves in this order: `TOWNLIGHT_CODE_AGENT_ACCESS_PATH`, `TO
 
 All public reads and discovery share one per-client sliding-window rate limit (`TOWNLIGHT_CODE_AGENT_RATE_LIMIT_PER_MINUTE`, default `60` per minute) across `/llms.txt`, `/api/v1/public/openapi.json`, the public lookup pages and JSON routes, and `GET /api/v1/townlight_code/sources`. Exceeding it returns HTTP `429 Too Many Requests` with a `Retry-After` header and `{"error":{"code":"public_rate_limited",...}}`. `/health`, `/robots.txt`, and static assets under `/townlight_code/app/assets/` are exempt from the public rate limit.
 
-Turning public agent access off (`public_agents_enabled=false`) returns HTTP `403` with `{"error":{"code":"public_agents_disabled",...}}` on the shared public lookup pages and public JSON routes. Because those routes are shared, this also blocks human visitors on the public lookup site until public access is turned back on; `/health`, `/robots.txt`, static assets under `/townlight_code/app/assets/`, and staff routes remain available.
+Turning public agent access off (`public_agents_enabled=false`) returns HTTP `403` with `{"error":{"code":"public_agents_disabled",...}}` on the shared public lookup pages and public JSON routes. Because those routes are shared, this also blocks human visitors on the public lookup site until public access is turned back on; `/health`, `/robots.txt`, static asset files under `/townlight_code/app/assets/`, and staff routes remain available (the public pages themselves return 403).
 
 ## Level 3 Delegated Agent Access (Operator-Controlled, Default Off)
 

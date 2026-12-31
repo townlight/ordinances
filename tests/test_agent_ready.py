@@ -96,6 +96,7 @@ def test_discovery_endpoints_and_public_openapi() -> None:
     assert "Municipal publication windows" not in llms.text
     assert "host module supplies operator UI controls" not in llms.text
     assert "Static web assets under `/townlight_code/app/assets/`" in llms.text
+    assert "asset files stay available" in llms.text
     assert "Turning public agent access off also returns 403" in llms.text
 
     public_openapi = client.get("/api/v1/public/openapi.json")
@@ -132,6 +133,7 @@ def test_discovery_endpoints_and_public_openapi() -> None:
     assert "Municipal publication windows" not in static_llms
     assert "Policy changes and token administration" in static_llms
     assert "Static web assets under `/townlight_code/app/assets/`" in static_llms
+    assert "asset files stay available" in static_llms
     assert "Turning public agent access off also returns 403" in static_llms
     assert "townlight_core" in static_api
     assert "1.3.0.dev5" in static_api
@@ -628,16 +630,33 @@ def test_trusted_proxy_isolates_resident_public_rate_limit_buckets() -> None:
 
 
 def test_staff_trusted_headers_reject_forwarded_loopback_claim() -> None:
-    operator_client = _operator_client()
-    spoofed = operator_client.get(
+    from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
+
+    proxied = ProxyHeadersMiddleware(app, trusted_hosts=["172.30.0.1"])
+    gateway_client = TestClient(proxied, client=("172.30.0.1", 50000))
+    spoofed = gateway_client.get(
         "/api/v1/townlight_code/staff/sources",
-        headers={**OPERATOR_HEADERS, "X-Forwarded-For": "127.0.0.1"},
+        headers=[*OPERATOR_HEADERS.items(), ("X-Forwarded-For", "127.0.0.1")],
     )
     assert spoofed.status_code == 403, spoofed.text
     assert "loopback" in spoofed.text.lower()
 
-    normal = operator_client.get(
+    # Duplicate blank then loopback headers are joined by Uvicorn; presence alone must
+    # trigger the guard even when the first header value is blank.
+    blank_then_loopback = gateway_client.get(
+        "/api/v1/townlight_code/staff/sources",
+        headers=[
+            *OPERATOR_HEADERS.items(),
+            ("X-Forwarded-For", ""),
+            ("X-Forwarded-For", "127.0.0.1"),
+        ],
+    )
+    assert blank_then_loopback.status_code == 403, blank_then_loopback.text
+    assert "loopback" in blank_then_loopback.text.lower()
+
+    # Direct loopback trusted-header access without X-Forwarded-For still works.
+    direct = _operator_client().get(
         "/api/v1/townlight_code/staff/sources",
         headers=OPERATOR_HEADERS,
     )
-    assert normal.status_code == 200, normal.text
+    assert direct.status_code == 200, direct.text
