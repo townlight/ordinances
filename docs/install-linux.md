@@ -94,7 +94,7 @@ The same trust rule applies to the TownlightMeetings ordinance handoff intake ro
 
 ## Agent-Ready discovery and operator controls
 
-On unreleased `main` (pinned to Townlight Core 1.3.0.dev5), Townlight Code implements the ForkCommons Agent-Ready Standard v1.0:
+On unreleased `main` (pinned to Townlight Core 1.3.0.dev6), Townlight Code implements the ForkCommons Agent-Ready Standard v1.0:
 
 - Discovery: `GET /robots.txt` (with `Content-Signal` matching the active policy), `GET /llms.txt`, and `GET /api/v1/public/openapi.json` (public GET routes only, security schemes stripped).
 - Operator controls (authenticated human staff session only): `GET/PUT /api/v1/agent/policy`, `GET/POST /api/v1/agent/tokens`, `DELETE /api/v1/agent/tokens/{id}`, and `GET /api/v1/agent/audit`. These are API-only on unreleased `main`; a dedicated Agent Access UI panel or CLI is pending.

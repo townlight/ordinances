@@ -16,14 +16,14 @@ jobs:
       run:
         working-directory: .
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.13'
           cache: pip
           cache-dependency-path: '**/pyproject.toml'
       - name: Install pinned shared Core
-        run: python -m pip install git+https://github.com/townlight/core.git@4a4d64cf742eeeadfef06dc05e68e6758cc40278
+        run: python -m pip install git+https://github.com/townlight/core.git@90b54c3c56205173c70246b195e1f9bd1f5bd2a1
       - name: Install component and test tools
         run: python -m pip install -e ".[dev]" pytest
       - name: Prepare isolated native PostgreSQL migration database
@@ -33,7 +33,7 @@ jobs:
         run: python -X utf8 -m pytest tests -q -ra --junitxml=windows-contracts.xml
       - name: Preserve results
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: windows-contract-results
           path: ./windows-contracts.xml

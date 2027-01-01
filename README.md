@@ -6,7 +6,7 @@ Quick start on Ubuntu with Docker Engine and the Compose plugin: from the reposi
 
 ## Agent-Ready discovery and operator controls
 
-Townlight Code implements the [ForkCommons Agent-Ready Standard v1.0](https://github.com/forkcommons/.github/blob/main/docs/AGENT-READY-STANDARD.md). The signed Windows 1.13.0.3 MSI (Townlight Code 1.0.11 with Townlight Core 1.3.0.dev4) is Level 1: `install-manifest.json` describes the verified download, checksums, silent install, headless bootstrap, and `/health`. Unreleased `main` (Townlight Code 1.0.11 with Townlight Core 1.3.0.dev5) adds Level 2 discovery and Level 3 operator-controlled delegated access. See [docs/AGENT-API.md](docs/AGENT-API.md) for the full endpoint, policy, MCP, and human-only gate reference.
+Townlight Code implements the [ForkCommons Agent-Ready Standard v1.0](https://github.com/forkcommons/.github/blob/main/docs/AGENT-READY-STANDARD.md). The signed Windows 1.13.0.3 MSI (Townlight Code 1.0.11 with Townlight Core 1.3.0.dev4) is Level 1: `install-manifest.json` describes the verified download, checksums, silent install, headless bootstrap, and `/health`. Unreleased `main` (Townlight Code 1.0.11 with Townlight Core 1.3.0.dev6) adds Level 2 discovery and Level 3 operator-controlled delegated access. See [docs/AGENT-API.md](docs/AGENT-API.md) for the full endpoint, policy, MCP, and human-only gate reference.
 
 ### For non-technical staff
 
@@ -16,7 +16,7 @@ Nothing changes in the clerk workflow. Public read-only code lookup pages and JS
 
 - **Discovery (unreleased `main`):** `GET /robots.txt` (with `Content-Signal` reflecting live policy), `GET /llms.txt`, and `GET /api/v1/public/openapi.json` (public GET routes only, security schemes stripped).
 - **Public policy switch and rate limit:** `TOWNLIGHT_CODE_PUBLIC_AGENTS_ENABLED` (default on), `TOWNLIGHT_CODE_AI_TRAINING_ALLOWED` (default off), `TOWNLIGHT_CODE_DELEGATED_AGENTS_ENABLED` (default off), and `TOWNLIGHT_CODE_AGENT_RATE_LIMIT_PER_MINUTE` (default 60). Invalid boolean values fail closed; invalid rate-limit values fall back to 60. One shared per-client sliding-window bucket covers `/llms.txt`, `/api/v1/public/openapi.json`, the public lookup pages and JSON routes, and `GET /api/v1/townlight_code/sources`; `/health`, `/robots.txt`, and static files under `/townlight_code/app/assets/` are excluded: asset files stay available, but the public lookup pages return 403 when public agent access is off.
-- **Operator controls:** authenticated staff API routes at `/api/v1/agent/policy`, `/api/v1/agent/tokens`, `DELETE /api/v1/agent/tokens/{id}`, and `/api/v1/agent/audit`, secured by the existing Townlight Code staff session (suite-session bearer token, trusted-header staff proxy, or test dependency override). A dedicated Agent Access UI panel or CLI command is pending; the API routes are the complete control surface today. `/openapi.json`, `/docs`, and `/redoc` are API documentation pages; delegated agent tokens are blocked on them.
+- **Operator controls:** authenticated staff API routes at `/api/v1/agent/policy`, `/api/v1/agent/tokens`, `DELETE /api/v1/agent/tokens/{id}`, and `/api/v1/agent/audit`, secured by the existing Townlight Code staff session (suite-session bearer token, trusted-header staff proxy, or test dependency override). A dedicated Agent Access UI panel or CLI command is pending; the API routes are the complete control surface today. `/openapi.json`, `/docs`, and `/redoc` are disabled (not served); delegated agent tokens are blocked on those paths.
 - **Delegated agents:** scoped `tl_agent_...` Bearer tokens (hashed at rest, revocable) call `POST /api/v1/agent/mcp` (JSON-RPC 2.0) with the `code_health` and `code_public_sources` tools. Every authenticated call is recorded in the bounded persisted audit log.
 - **Docker deployment:** the Agent Access sidecar is persisted at `/data/agent-access/townlight-code.json` in the `townlight_code-agent-access` volume (`TOWNLIGHT_CODE_AGENT_ACCESS_PATH`), so policy, tokens, and audit survive rebuilds and updates. Uvicorn runs with `--proxy-headers` and trusts `X-Forwarded-For` from `TOWNLIGHT_CODE_TRUSTED_PROXIES` (default Docker bridge gateway `172.30.0.1`), giving each resident an independent public rate-limit bucket behind a reverse proxy. Forwarded staff header requests that claim a loopback client address are rejected with 403; list the real client address in `TOWNLIGHT_CODE_STAFF_TRUSTED_PROXY_CIDRS` or use a suite-session bearer token.
 
@@ -543,7 +543,7 @@ with your locally built wheel directory from the matching pinned source and veri
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 $wheelDir = (Resolve-Path '<built-wheel-directory>').Path
-python -m pip install (Join-Path $wheelDir 'townlight_core-1.3.0.dev5-py3-none-any.whl')
+python -m pip install (Join-Path $wheelDir 'townlight_core-1.3.0.dev6-py3-none-any.whl')
 python -m pip install (Join-Path $wheelDir 'townlight_code-1.0.11-py3-none-any.whl')
 python -c "import townlight_code; from importlib.metadata import version; print(version('townlight-code'))"
 ```
