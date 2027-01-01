@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: townlight/core
-          ref: 90b54c3c56205173c70246b195e1f9bd1f5bd2a1
+          ref: f55f4f5db382265e22aeda0d3dc0672a2af0e509
           path: .tmp-townlight_core
       - name: Verify adversarial release provenance fixtures
         run: python scripts/verify-release-provenance.py --fixtures-dir .tmp-townlight_core/tests/fixtures/release_provenance

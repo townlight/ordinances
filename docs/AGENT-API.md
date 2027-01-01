@@ -3,7 +3,7 @@
 Townlight Code implements the [ForkCommons Agent-Ready Standard v1.0](https://github.com/forkcommons/.github/blob/main/docs/AGENT-READY-STANDARD.md).
 
 - **Tagged Windows release `townlight-windows-v1.13.0.3` (`1.13.0.3`):** Level 1. `install-manifest.json` describes the signed `Townlight-Windows-x64-1.13.0.3.msi`, its `SHA256SUMS-Windows-1.13.0.3.txt`, silent installation, headless bootstrap, and the `/health` probe. The Windows 1.13.0.3 MSI ships Townlight Code 1.0.11 with Townlight Core 1.3.0.dev4.
-- **Unreleased `main` (Townlight Code 1.0.11 + Townlight Core 1.3.0.dev6):** Level 3. Adds runtime discovery endpoints (`/robots.txt`, `/llms.txt`, `/api/v1/public/openapi.json`), operator-managed public-agent policy and rate limits, scoped delegated Bearer tokens, the `POST /api/v1/agent/mcp` JSON-RPC endpoint, and the persisted agent audit log.
+- **Unreleased `main` (Townlight Code 1.0.11 + Townlight Core 1.3.0.dev7):** Level 3. Adds runtime discovery endpoints (`/robots.txt`, `/llms.txt`, `/api/v1/public/openapi.json`), operator-managed public-agent policy and rate limits, scoped delegated Bearer tokens, the `POST /api/v1/agent/mcp` JSON-RPC endpoint, and the persisted agent audit log.
 
 > **Operator control surface status on unreleased `main`:** The Level 3 operator controls are exposed as authenticated staff API routes (`/api/v1/agent/policy`, `/api/v1/agent/tokens`, `DELETE /api/v1/agent/tokens/{id}`, `/api/v1/agent/audit`) secured by the existing Townlight Code staff session (suite-session bearer token, trusted-header staff proxy, or test dependency override). A dedicated Agent Access UI panel or CLI command is pending; the API routes are the complete control surface today.
 
@@ -25,7 +25,7 @@ The sidecar path resolves in this order: `TOWNLIGHT_CODE_AGENT_ACCESS_PATH`, `TO
 
 | Method & Path | Purpose |
 | :--- | :--- |
-| `GET/HEAD /health` | JSON liveness probe (`{"status":"ok","service":"townlight_code","version":"1.0.11","townlight_core":"1.3.0.dev6"}`); always available |
+| `GET/HEAD /health` | JSON liveness probe (`{"status":"ok","service":"townlight_code","version":"1.0.11","townlight_core":"1.3.0.dev7"}`); always available |
 | `GET/HEAD /robots.txt` | Crawler rules with `Content-Signal` matching active policy and `Allow` before `Disallow`; always available |
 | `GET/HEAD /llms.txt` | Plain-Markdown overview, public routes, operator controls, and human-only gates (`403 public_agents_disabled` when off) |
 | `GET/HEAD /api/v1/public/openapi.json` | Filtered OpenAPI 3.1 schema containing only public GET routes, with security schemes and requirements stripped (`403` when off) |

@@ -145,7 +145,7 @@ def test_discovery_endpoints_and_public_openapi() -> None:
     assert "asset files stay available" in static_llms
     assert "Turning public agent access off also returns 403" in static_llms
     assert "townlight_core" in static_api
-    assert "1.3.0.dev6" in static_api
+    assert "1.3.0.dev7" in static_api
     assert "townlight_code-agent-access" in static_api
     assert "TOWNLIGHT_CODE_TRUSTED_PROXIES" in static_api
 

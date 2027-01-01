@@ -1,6 +1,6 @@
 Agent-Ready discovery and operator controls
 
-Townlight Code implements the ForkCommons Agent-Ready Standard v1.0 (https://github.com/forkcommons/.github/blob/main/docs/AGENT-READY-STANDARD.md). The signed Windows 1.13.0.3 MSI (Townlight Code 1.0.11 with Townlight Core 1.3.0.dev4) is Level 1: install-manifest.json describes the verified download, checksums, silent install, headless bootstrap, and /health. Unreleased main (Townlight Code 1.0.11 with Townlight Core 1.3.0.dev6) adds Level 2 discovery and Level 3 operator-controlled delegated access. See docs/AGENT-API.md for the full endpoint, policy, MCP, and human-only gate reference.
+Townlight Code implements the ForkCommons Agent-Ready Standard v1.0 (https://github.com/forkcommons/.github/blob/main/docs/AGENT-READY-STANDARD.md). The signed Windows 1.13.0.3 MSI (Townlight Code 1.0.11 with Townlight Core 1.3.0.dev4) is Level 1: install-manifest.json describes the verified download, checksums, silent install, headless bootstrap, and /health. Unreleased main (Townlight Code 1.0.11 with Townlight Core 1.3.0.dev7) adds Level 2 discovery and Level 3 operator-controlled delegated access. See docs/AGENT-API.md for the full endpoint, policy, MCP, and human-only gate reference.
 
 For non-technical staff
 
@@ -533,7 +533,7 @@ In a new Windows virtual environment, replace the example wheel-directory path w
     python -m venv .venv
     .\.venv\Scripts\Activate.ps1
     $wheelDir = (Resolve-Path '<built-wheel-directory>').Path
-    python -m pip install (Join-Path $wheelDir 'townlight_core-1.3.0.dev6-py3-none-any.whl')
+    python -m pip install (Join-Path $wheelDir 'townlight_core-1.3.0.dev7-py3-none-any.whl')
     python -m pip install (Join-Path $wheelDir 'townlight_code-1.0.11-py3-none-any.whl')
     python -c "import townlight_code; from importlib.metadata import version; print(version('townlight-code'))"
 

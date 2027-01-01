@@ -2055,7 +2055,7 @@ def _get_section_store() -> SectionLifecycleRepository | SectionLifecycleStore:
 
 
 def _source_store_key() -> str:
-    return os.environ.get("TOWNLIGHT_CODE_SOURCE_REGISTRY_DB_URL") or "memory"
+    return (os.environ.get("TOWNLIGHT_CODE_SOURCE_REGISTRY_DB_URL") or "").strip() or "memory"
 
 
 def _get_import_store() -> ImportConnectorStore:
